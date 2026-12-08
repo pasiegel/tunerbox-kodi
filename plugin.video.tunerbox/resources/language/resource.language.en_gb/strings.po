@@ -1,0 +1,55 @@
+# Kodi Media Center language file
+# Addon Name: TunerBox
+# Addon id: plugin.video.tunerbox
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_GB\n"
+
+msgctxt "#30000"
+msgid "TunerBox"
+msgstr ""
+
+msgctxt "#30001"
+msgid "TunerBox address"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Where your TunerBox runs, as on its Setup page: 192.168.1.20:8642, or a full address such as http://tunerbox.local:8642."
+msgstr ""
+
+msgctxt "#30003"
+msgid "Enter and test the address"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Type the address and check that TunerBox answers there."
+msgstr ""
+
+msgctxt "#30005"
+msgid "Set up Kodi's TV guide"
+msgstr ""
+
+msgctxt "#30006"
+msgid "Adds your TunerBox channels and guide to Kodi's TV section with PVR IPTV Simple Client (installed for you if need be)."
+msgstr ""
+
+msgctxt "#30007"
+msgid "This device's name"
+msgstr ""
+
+msgctxt "#30008"
+msgid "How this Kodi shows in TunerBox's Setup › Tuners, e.g. Living room."
+msgstr ""
+
+msgctxt "#30009"
+msgid "Show the extra playlist channels"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Channels from your playlists that aren't on the lineup (numbered from 20000), under More channels in Live TV."
+msgstr ""
+
+msgctxt "#30011"
+msgid "Device id"
+msgstr ""

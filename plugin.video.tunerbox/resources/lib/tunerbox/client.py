@@ -1,0 +1,183 @@
+"""Talks to a TunerBox server: the same /api/... calls the TV page and the Roku app make. No Kodi imports here,
+so it's tested on its own (tests/test_client.py). Python 3.8, as Kodi 19-21 embeds."""
+import json
+import urllib.error
+import urllib.parse
+import urllib.request
+
+TIMEOUT = 15
+
+
+class ApiError(Exception):
+    """Something to show the user: the server's own message when it sent one."""
+
+
+def normalize(address):
+    """What someone types in the settings -> a base URL. "192.168.1.5" and "192.168.1.5:8642/" both become
+    "http://192.168.1.5:8642"; a full address is kept as typed (https, another port, a reverse proxy path)."""
+    a = (address or "").strip().rstrip("/")
+    if not a:
+        return ""
+    if "://" not in a:
+        a = "http://" + a
+    parts = urllib.parse.urlsplit(a)
+    if parts.port is None and not parts.path and parts.scheme == "http":
+        a = a + ":8642"
+    return a
+
+
+class Client:
+    def __init__(self, base, client_id="", name="Kodi", cookie="", timeout=TIMEOUT):
+        self.base = normalize(base)
+        self.client_id = client_id
+        self.name = name or "Kodi"
+        self.cookie = cookie             # the pairing cookie, when Setup asks for paired devices
+        self.timeout = timeout
+
+    # ------------------------------------------------------------------ plumbing
+    def url(self, path, **params):
+        q = {k: v for k, v in params.items() if v is not None and v != ""}
+        return self.base + path + ("?" + urllib.parse.urlencode(q) if q else "")
+
+    def _send(self, method, path, params=None, body=None):
+        if not self.base:
+            raise ApiError("Enter your TunerBox address in the add-on's settings")
+        data = None if body is None else json.dumps(body).encode()
+        req = urllib.request.Request(self.url(path, **(params or {})), data=data, method=method)
+        req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "TunerBox-Kodi")
+        if data is not None:
+            req.add_header("Content-Type", "application/json")
+        if self.cookie:
+            req.add_header("Cookie", self.cookie)
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                raw = r.read()
+                return json.loads(raw.decode("utf-8")) if raw else None
+        except urllib.error.HTTPError as e:
+            raise ApiError(_detail(e)) from None
+        except (urllib.error.URLError, OSError) as e:
+            reason = getattr(e, "reason", e)
+            raise ApiError(f"Can't reach TunerBox at {self.base} ({reason})") from None
+        except ValueError:
+            raise ApiError(f"{self.base} didn't answer like a TunerBox server") from None
+
+    def get(self, path, **params):
+        return self._send("GET", path, params)
+
+    def post(self, path, body=None, **params):
+        return self._send("POST", path, params, body if body is not None else {})
+
+    def delete(self, path, **params):
+        return self._send("DELETE", path, params)
+
+    # ------------------------------------------------------------------ the server
+    def check(self):
+        """-> the server's name (Setup's "TunerBox - ..."), or ApiError. Uses its HDHomeRun discover.json, which
+        every TunerBox version has."""
+        d = self.get("/discover.json")
+        if not isinstance(d, dict) or "BaseURL" not in d:
+            raise ApiError(f"{self.base} didn't answer like a TunerBox server")
+        return d.get("FriendlyName") or "TunerBox"
+
+    def me(self):
+        return self.get("/api/me")
+
+    # ------------------------------------------------------------------ live TV
+    def channels(self):
+        """[{number, name, logo, group, url, alts}] in the guide's order."""
+        d = self.get("/channels.json") or {}
+        out = []
+        for row in d.get("channels") or []:
+            # [number, name, logo, group, url, tvg-id, short name, backups]
+            row = list(row) + [None] * 8
+            out.append({"number": str(row[0]), "name": row[1] or "", "logo": row[2] or "", "group": row[3] or "",
+                        "url": row[4] or "", "alts": int(row[7] or 0)})
+        return out
+
+    def guide(self, start, stop, numbers=()):
+        """{"5": [listing, ...]} for [start, stop): title, subtitle, descr, episode, image, is_live ..."""
+        nums = ",".join(str(n) for n in numbers)
+        return self.get("/api/guide", start=int(start), stop=int(stop), numbers=nums) or {}
+
+    def favorites(self):
+        return [str(n) for n in self.get("/api/favorites") or []]
+
+    def set_favorite(self, number, on):
+        return self.post("/api/favorites", {"number": int(number), "on": bool(on)})
+
+    def stream_url(self, number):
+        """A live channel as MPEG-TS, named for Setup › Tuners ("Kodi (Living room)")."""
+        return self.url(f"/api/stream/{number}", client=self.client_id, name=self.name)
+
+    def playlist_url(self):
+        """names=plain: no number in front of the name, as Kodi shows the number itself (TunerBox 1.10.3+;
+        an older server ignores it and the names keep their number)."""
+        return self.base + "/playlist.m3u?names=plain"
+
+    def epg_url(self):
+        return self.base + "/epg.xml"
+
+    # ------------------------------------------------------------------ On Demand
+    def vod_categories(self, kind):
+        return self.get("/api/vod/categories", kind=kind) or {}
+
+    def vod_titles(self, kind="movie", cat=None, tab="", offset=0, limit=120):
+        return self.get("/api/vod/titles", kind=kind, cat=cat, tab=tab, offset=offset, limit=limit) or {}
+
+    def vod_search(self, q, limit=60):
+        d = self.get("/api/vod/search", q=q, limit=limit)
+        return d.get("items", d) if isinstance(d, dict) else (d or [])
+
+    def vod_title(self, title_id):
+        return self.get("/api/vod/title/" + urllib.parse.quote(title_id, safe=":"))
+
+    def vod_play(self, item_id):
+        return self.get("/api/vod/play/" + urllib.parse.quote(item_id, safe=":"))
+
+    def vod_stream_url(self, item_id, start=0.0):
+        return self.url("/api/vod/stream/" + urllib.parse.quote(item_id, safe=":"),
+                        ss=f"{start:.1f}" if start else None, client=self.client_id, name=self.name)
+
+    def vod_progress(self, item_id, position, duration):
+        return self.post("/api/vod/progress", {"id": item_id, "position": float(position), "duration": float(duration)})
+
+    def vod_set_listed(self, item_id, on):
+        return self.post("/api/vod/list", {"id": item_id, "on": bool(on)})
+
+    # ------------------------------------------------------------------ recordings
+    def recordings(self):
+        return self.get("/api/recordings") or []
+
+    def recording_url(self, rid):
+        """The recording's file itself: seekable, so Kodi's own resume and skip work."""
+        return self.base + f"/api/recordings/{int(rid)}/file"
+
+    def recording_progress(self, rid, position, duration):
+        return self.post(f"/api/recordings/{int(rid)}/progress", {"position": float(position), "duration": float(duration)})
+
+    def delete_recording(self, rid):
+        return self.delete(f"/api/recordings/{int(rid)}", delete=1)
+
+    def record(self, number, start, series=False):
+        return self.post("/api/recordings", {"number": int(number), "start": int(start), "series": bool(series)})
+
+    # ------------------------------------------------------------------ sports
+    def sports(self, tab="now"):
+        return self.get("/api/sports", tab=tab) or {}
+
+
+def _detail(e):
+    """A FastAPI error's {"detail": ...}, or the status."""
+    try:
+        d = json.loads(e.read().decode("utf-8"))
+        msg = d.get("detail") if isinstance(d, dict) else None
+        if isinstance(msg, str) and msg:
+            return msg
+    except Exception:  # noqa: BLE001
+        pass
+    if e.code == 401:
+        return "TunerBox asks for this device to be paired first (Setup › Remote)"
+    if e.code == 404:
+        return "TunerBox doesn't have that (an older version, or it's gone)"
+    return f"TunerBox answered {e.code}"

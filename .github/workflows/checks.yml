@@ -1,0 +1,29 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        # Kodi 20 and 21 embed Python 3.8; Kodi 22 and the Android builds are newer
+        python: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests
+        run: |
+          pip install -q pytest
+          python -m pytest -q
+      - name: Add-on and repository build
+        run: python tools/build.py
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.8'
+        with:
+          name: kodi-repository
+          path: dist/

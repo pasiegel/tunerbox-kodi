@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.tunerbox" name="TunerBox" version="0.1.0" provider-name="PaladinArcade">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Your TunerBox server in Kodi</summary>
+    <description lang="en_GB">Watch your TunerBox server in Kodi: live TV with its channel numbers and guide (set up in Kodi's TV section for you), On Demand with Continue Watching and My List, your recordings, and sports on now. Enter your TunerBox address in the settings, the same one the Roku app uses (http://192.168.x.x:8642).</description>
+    <platform>all</platform>
+    <website>https://github.com/pasiegel/tunerbox</website>
+    <source>https://github.com/pasiegel/tunerbox-kodi</source>
+    <assets>
+      <icon>resources/icon.png</icon>
+    </assets>
+    <news>0.1.0: first version: live TV, Kodi TV guide setup, On Demand, recordings, sports, favorites.</news>
+  </extension>
+</addon>

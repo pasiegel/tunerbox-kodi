@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings version="1">
+  <section id="plugin.video.tunerbox">
+    <category id="server" label="30000">
+      <group id="1">
+        <setting id="server" type="string" label="30001" help="30002">
+          <level>0</level>
+          <default></default>
+          <constraints><allowempty>true</allowempty></constraints>
+          <control type="edit" format="string"><heading>30001</heading></control>
+        </setting>
+        <setting id="check" type="action" label="30003" help="30004">
+          <level>0</level>
+          <data>RunPlugin(plugin://plugin.video.tunerbox/?a=server)</data>
+          <control type="button" format="action"><close>true</close></control>
+        </setting>
+        <setting id="pvr" type="action" label="30005" help="30006">
+          <level>0</level>
+          <data>RunPlugin(plugin://plugin.video.tunerbox/?a=pvr_setup)</data>
+          <control type="button" format="action"><close>true</close></control>
+        </setting>
+      </group>
+      <group id="2">
+        <setting id="device_name" type="string" label="30007" help="30008">
+          <level>0</level>
+          <default>Kodi</default>
+          <control type="edit" format="string"><heading>30007</heading></control>
+        </setting>
+        <setting id="extras" type="boolean" label="30009" help="30010">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="client_id" type="string" label="30011">
+          <level>4</level>
+          <default></default>
+          <constraints><allowempty>true</allowempty></constraints>
+          <visible>false</visible>
+          <control type="edit" format="string"/>
+        </setting>
+      </group>
+    </category>
+  </section>
+</settings>

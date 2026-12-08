@@ -1,0 +1,58 @@
+# TunerBox for Kodi
+
+A Kodi add-on for [TunerBox](https://github.com/pasiegel/tunerbox). It connects to your TunerBox server (the PC app or Docker) and plays what it has, the way the Roku app does:
+
+* **Live TV:** your channels with their numbers and what's on now, grouped like the TunerBox guide, with Favorites first. Right-click a channel to star it or record what's on.
+* **Kodi's TV guide:** one click sets up Kodi's own TV section with your TunerBox channels, numbers, logos and guide (through PVR IPTV Simple Client, which it installs if you don't have it).
+* **On Demand:** Continue Watching, My List, movies and TV shows by category, and search. Where you stop is saved on TunerBox, so you can carry on from another screen.
+* **Recordings:** your finished recordings, with resume, and delete from the right-click menu. Scheduled and in-progress recordings are listed too.
+* **Sports:** games on now; select one to watch its channel.
+
+It needs Kodi 20 (Nexus) or later and works wherever Kodi runs: Fire TV, Android TV, Windows, Linux and LibreELEC, macOS and Apple TV.
+
+## Install
+
+Not released yet. Until then, build it yourself (below) and use **Add-ons › Install from zip file** with `dist/zips/plugin.video.tunerbox/plugin.video.tunerbox-0.1.0.zip`. Kodi asks you to allow **Unknown sources** the first time.
+
+Once there's a release, you'll install a small repository zip once and Kodi will keep the add-on up to date.
+
+## Setup
+
+1. Open **Add-ons › TunerBox**. The first time, it asks for your TunerBox address: the one on TunerBox's Setup page, such as `192.168.1.20:8642`. If you leave out the port, 8642 is used.
+2. Optional: choose **Set up Kodi's TV guide** to get your channels in Kodi's **TV** section. Give it a minute to load the guide.
+3. In the add-on's settings, **This device's name** is how this Kodi shows up in TunerBox's **Setup › Tuners**.
+
+If TunerBox's **Require pairing** setting is on, watching still works, but deleting a recording needs a paired device. Pairing from Kodi isn't supported yet.
+
+## Good to know
+
+* **Channel numbers in Kodi's TV section** come from TunerBox. Kodi only reads them when it first loads the channels, so if you set up IPTV Simple by hand before, the numbers may show as 1, 2, 3… Fix it with **Settings › PVR & Live TV › General › Clear data**, then run **Set up Kodi's TV guide** again.
+* **Channel names** in Kodi's TV section show without the number in front with TunerBox 1.10.3 or later. Older versions show "5 WXMI".
+* **On Demand** plays as a stream from where you start it, so Kodi can't show the length or skip ahead within a title. Resume works: you're asked whether to resume or start over.
+* **Recordings** play as normal files, so skipping, the progress bar and Kodi's own resume all work.
+
+## Development
+
+The add-on is plain Python (3.8, as Kodi 20 and 21 embed) with no dependencies beyond Kodi.
+
+```
+plugin.video.tunerbox/      the add-on
+  resources/lib/tunerbox/
+    client.py               TunerBox's API (no Kodi imports)
+    menus.py                each page as a list of items (no Kodi imports)
+    pvr.py                  PVR IPTV Simple Client settings
+    router.py               Kodi: runs the page or action in the URL
+repository.tunerbox/        the Kodi repository add-on
+tests/                      pytest, with stand-ins for Kodi's modules and a fake TunerBox
+tools/build.py              builds dist/: the add-on zips and the repository files
+```
+
+```
+pip install pytest
+python -m pytest -q
+python tools/build.py
+```
+
+The routes the add-on calls are listed in TunerBox's `tests/test_kodi_contract.py`, so a server change that would break the add-on fails TunerBox's own tests.
+
+To try it in a real Kodi without installing, link `plugin.video.tunerbox` into a portable Kodi's `portable_data/addons/` folder and enable it under **Add-ons › My add-ons**.

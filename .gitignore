@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# build output (tools/build.py)
+dist/
+# copied from the plugin's icon at build time
+repository.tunerbox/icon.png
+
+# Kodi data from a test install
+portable_data/
