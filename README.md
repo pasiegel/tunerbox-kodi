@@ -8,7 +8,7 @@ A Kodi add-on for [TunerBox](https://github.com/pasiegel/tunerbox). It connects 
 * **Recordings:** your finished recordings, with resume, and delete from the right-click menu. Scheduled and in-progress recordings are listed too.
 * **Sports:** games on now; select one to watch its channel.
 
-It needs Kodi 20 (Nexus) or later and works wherever Kodi runs: Fire TV, Android TV, Windows, Linux and LibreELEC, macOS and Apple TV.
+It needs Kodi 20 (Nexus) or later. It has been tried on Kodi 21 on Windows so far; it's plain Python with nothing to compile, so other systems Kodi runs on (Fire TV, Android TV, Linux, LibreELEC, macOS) should work the same.
 
 ## Install
 
@@ -27,7 +27,7 @@ If TunerBox's **Require pairing** setting is on, watching still works, but delet
 ## Good to know
 
 * **Channel numbers in Kodi's TV section** come from TunerBox. Kodi only reads them when it first loads the channels, so if you set up IPTV Simple by hand before, the numbers may show as 1, 2, 3… Fix it with **Settings › PVR & Live TV › General › Clear data**, then run **Set up Kodi's TV guide** again.
-* **Channel names** in Kodi's TV section show without the number in front with TunerBox 1.10.3 or later. Older versions show "5 WXMI".
+* **Channel names** in Kodi's TV section show without the number in front with TunerBox releases after 1.10.2. With 1.10.2 and older they read "5 WXMI".
 * **On Demand** plays as a stream from where you start it, so Kodi can't show the length or skip ahead within a title. Resume works: you're asked whether to resume or start over.
 * **Recordings** play as normal files, so skipping, the progress bar and Kodi's own resume all work.
 
@@ -53,6 +53,6 @@ python -m pytest -q
 python tools/build.py
 ```
 
-The routes the add-on calls are listed in TunerBox's `tests/test_kodi_contract.py`, so a server change that would break the add-on fails TunerBox's own tests.
+The routes the add-on calls are listed in TunerBox's `tests/test_kodi_contract.py`, so TunerBox's own tests fail if one of them is removed or renamed.
 
 To try it in a real Kodi without installing, link `plugin.video.tunerbox` into a portable Kodi's `portable_data/addons/` folder and enable it under **Add-ons › My add-ons**.
