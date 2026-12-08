@@ -12,9 +12,11 @@ It needs Kodi 20 (Nexus) or later. It has been tried on Kodi 21 on Windows so fa
 
 ## Install
 
-Not released yet. Until then, build it yourself (below) and use **Add-ons › Install from zip file** with `dist/zips/plugin.video.tunerbox/plugin.video.tunerbox-0.1.0.zip`. Kodi asks you to allow **Unknown sources** the first time.
+1. Download `plugin.video.tunerbox-<version>.zip` from the [Releases page](https://github.com/pasiegel/tunerbox-kodi/releases).
+2. In Kodi, the first time: **Settings › System › Add-ons**, turn on **Unknown sources**.
+3. **Add-ons › Install from zip file**, and pick the zip.
 
-Once there's a release, you'll install a small repository zip once and Kodi will keep the add-on up to date.
+Kodi doesn't update the add-on by itself yet: to update, install the newer zip the same way. Your settings are kept.
 
 ## Setup
 
@@ -54,5 +56,7 @@ python tools/build.py
 ```
 
 The routes the add-on calls are listed in TunerBox's `tests/test_kodi_contract.py`, so TunerBox's own tests fail if one of them is removed or renamed.
+
+To release, set the new version in `plugin.video.tunerbox/addon.xml`, commit, and push a tag with that version (`v0.1.0`). GitHub Actions tests it, builds the zip and publishes the release.
 
 To try it in a real Kodi without installing, link `plugin.video.tunerbox` into a portable Kodi's `portable_data/addons/` folder and enable it under **Add-ons › My add-ons**.
