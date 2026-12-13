@@ -1,0 +1,980 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TunerBox's Home: the channel playing behind, the top bar, the highlighted tile's details, then rows of tiles.
+     ui.Home fills the rows (lists 201-209) from /api/home. -->
+<window>
+  <defaultcontrol always="true">101</defaultcontrol>
+  <animation effect="fade" time="200">WindowOpen</animation>
+  <animation effect="fade" time="150">WindowClose</animation>
+  <controls>
+    <control type="image">
+      <texture colordiffuse="FF07090F">white.png</texture>
+    </control>
+    <!-- what's playing, behind everything; without it, the highlighted tile's picture -->
+    <control type="videowindow">
+      <visible>Player.HasVideo</visible>
+    </control>
+    <control type="image">
+      <left>760</left><width>1160</width><height>1080</height>
+      <aspectratio>scale</aspectratio>
+      <fadetime>300</fadetime>
+      <texture background="true">$INFO[Container.ListItem.Art(thumb)]</texture>
+      <visible>!Player.HasVideo</visible>
+    </control>
+    <control type="image">
+      <width>1400</width><height>1080</height>
+      <texture>shade-left.png</texture>
+    </control>
+    <control type="image">
+      <top>330</top><height>750</height>
+      <texture>shade-bottom.png</texture>
+    </control>
+    <control type="image">
+      <height>160</height>
+      <texture>shade-top.png</texture>
+    </control>
+
+    <!-- top bar -->
+    <control type="label">
+      <left>48</left><top>22</top><width>240</width><height>60</height>
+      <font>font32_title</font>
+      <label>[B]Tuner[COLOR FFFFC83D]Box[/COLOR][/B]</label>
+    </control>
+    <control type="grouplist" id="100">
+      <left>240</left><top>22</top><width>1380</width><height>60</height>
+      <orientation>horizontal</orientation>
+      <itemgap>6</itemgap>
+      <control type="button" id="101">
+        <width>auto</width><height>60</height>
+        <font>font13</font><textoffsetx>16</textoffsetx>
+        <textcolor>FFC4CBDA</textcolor><focusedcolor>FF141006</focusedcolor>
+        <texturefocus border="30" colordiffuse="FFFFC83D">pill.png</texturefocus>
+        <texturenofocus/>
+        <label>[B]Watch TV[/B]</label>
+      </control>
+      <control type="button" id="102">
+        <width>auto</width><height>60</height>
+        <font>font13</font><textoffsetx>16</textoffsetx>
+        <textcolor>FFC4CBDA</textcolor><focusedcolor>FF141006</focusedcolor>
+        <texturefocus border="30" colordiffuse="FFFFC83D">pill.png</texturefocus>
+        <texturenofocus/>
+        <label>[B]Guide[/B]</label>
+      </control>
+      <control type="button" id="103">
+        <width>auto</width><height>60</height>
+        <font>font13</font><textoffsetx>16</textoffsetx>
+        <textcolor>FFC4CBDA</textcolor><focusedcolor>FF141006</focusedcolor>
+        <texturefocus border="30" colordiffuse="FFFFC83D">pill.png</texturefocus>
+        <texturenofocus/>
+        <label>[B]On Demand[/B]</label>
+      </control>
+      <control type="button" id="104">
+        <width>auto</width><height>60</height>
+        <font>font13</font><textoffsetx>16</textoffsetx>
+        <textcolor>FFC4CBDA</textcolor><focusedcolor>FF141006</focusedcolor>
+        <texturefocus border="30" colordiffuse="FFFFC83D">pill.png</texturefocus>
+        <texturenofocus/>
+        <label>[B]Sports &amp; Events[/B]</label>
+      </control>
+      <control type="button" id="105">
+        <width>auto</width><height>60</height>
+        <font>font13</font><textoffsetx>16</textoffsetx>
+        <textcolor>FFC4CBDA</textcolor><focusedcolor>FF141006</focusedcolor>
+        <texturefocus border="30" colordiffuse="FFFFC83D">pill.png</texturefocus>
+        <texturenofocus/>
+        <label>[B]Recordings[/B]</label>
+      </control>
+      <control type="button" id="106">
+        <width>auto</width><height>60</height>
+        <font>font13</font><textoffsetx>16</textoffsetx>
+        <textcolor>FFC4CBDA</textcolor><focusedcolor>FF141006</focusedcolor>
+        <texturefocus border="30" colordiffuse="FFFFC83D">pill.png</texturefocus>
+        <texturenofocus/>
+        <label>[B]Search[/B]</label>
+      </control>
+      <control type="button" id="107">
+        <width>auto</width><height>60</height>
+        <font>font13</font><textoffsetx>16</textoffsetx>
+        <textcolor>FFC4CBDA</textcolor><focusedcolor>FF141006</focusedcolor>
+        <texturefocus border="30" colordiffuse="FFFFC83D">pill.png</texturefocus>
+        <texturenofocus/>
+        <label>[B]Menu[/B]</label>
+      </control>
+    </control>
+    <control type="label">
+      <left>1600</left><top>14</top><width>280</width><height>50</height>
+      <align>right</align><font>font32_title</font>
+      <label>[B]$INFO[System.Time][/B]</label>
+    </control>
+    <control type="label">
+      <left>1600</left><top>60</top><width>280</width><height>30</height>
+      <align>right</align><font>font10</font><textcolor>FF8D97AD</textcolor>
+      <label>$INFO[System.Date(ddd mmm d)]</label>
+    </control>
+
+    <!-- the highlighted tile -->
+    <control type="label">
+      <left>45</left><top>160</top><width>1200</width><height>100</height>
+      <font>font52_title</font><scroll>false</scroll>
+      <label>[B]$INFO[Container.ListItem.Label][/B]</label>
+      <visible>!String.IsEmpty(Container.ListItem.Label)</visible>
+    </control>
+    <control type="label">
+      <left>45</left><top>160</top><width>1200</width><height>100</height>
+      <font>font52_title</font>
+      <label>[B]$INFO[Window.Property(hero.title)][/B]</label>
+      <visible>String.IsEmpty(Container.ListItem.Label)</visible>
+    </control>
+    <control type="label">
+      <left>48</left><top>258</top><width>1200</width><height>40</height>
+      <font>font13</font><textcolor>FFFFC83D</textcolor>
+      <label>$INFO[Container.ListItem.Property(meta)]$INFO[Window.Property(hero.meta)]</label>
+    </control>
+    <control type="textbox">
+      <left>48</left><top>300</top><width>1050</width><height>84</height>
+      <font>font12</font><textcolor>FFC4CBDA</textcolor>
+      <label>$INFO[Container.ListItem.Property(plot)]</label>
+    </control>
+
+    <!-- rows -->
+    <control type="grouplist" id="200">
+      <left>45</left><top>400</top><width>1875</width><height>620</height>
+      <orientation>vertical</orientation>
+      <itemgap>8</itemgap>
+      <scrolltime tween="cubic" easing="out">250</scrolltime>
+      <control type="group" id="301">
+        <height>262</height>
+        <visible>Integer.IsGreater(Container(201).NumItems,0) | Integer.IsGreater(Container(211).NumItems,0)</visible>
+        <control type="label">
+          <left>3</left><top>0</top><width>1500</width><height>44</height>
+          <font>font14</font><label>[B]$INFO[Window.Property(row1)][/B]</label>
+        </control>
+        <control type="list" id="201">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(201).NumItems,0)</visible>
+          <itemlayout width="318" height="218">
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+            <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+              <label>[B]$INFO[ListItem.Label][/B]</label></control>
+            <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+              <label>$INFO[ListItem.Property(meta)]</label></control>
+            <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+              <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="318" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="104" center="155,92" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+              <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+                <label>[B]$INFO[ListItem.Label][/B]</label></control>
+              <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+                <label>$INFO[ListItem.Property(meta)]</label></control>
+              <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+                <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>310</width><height>176</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(201)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+        <control type="list" id="211">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(211).NumItems,0)</visible>
+          <itemlayout width="132" height="218">
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+              <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+            <control type="image"><left>10</left><top>174</top><width>104</width><height>5</height><texture colordiffuse="66FFFFFF">white.png</texture>
+              <visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+            <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+              <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="132" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="106" center="62,96" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+                <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+              <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+                <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>124</width><height>184</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(211)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+      <control type="group" id="302">
+        <height>262</height>
+        <visible>Integer.IsGreater(Container(202).NumItems,0) | Integer.IsGreater(Container(212).NumItems,0)</visible>
+        <control type="label">
+          <left>3</left><top>0</top><width>1500</width><height>44</height>
+          <font>font14</font><label>[B]$INFO[Window.Property(row2)][/B]</label>
+        </control>
+        <control type="list" id="202">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(202).NumItems,0)</visible>
+          <itemlayout width="318" height="218">
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+            <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+              <label>[B]$INFO[ListItem.Label][/B]</label></control>
+            <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+              <label>$INFO[ListItem.Property(meta)]</label></control>
+            <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+              <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="318" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="104" center="155,92" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+              <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+                <label>[B]$INFO[ListItem.Label][/B]</label></control>
+              <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+                <label>$INFO[ListItem.Property(meta)]</label></control>
+              <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+                <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>310</width><height>176</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(202)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+        <control type="list" id="212">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(212).NumItems,0)</visible>
+          <itemlayout width="132" height="218">
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+              <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+            <control type="image"><left>10</left><top>174</top><width>104</width><height>5</height><texture colordiffuse="66FFFFFF">white.png</texture>
+              <visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+            <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+              <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="132" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="106" center="62,96" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+                <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+              <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+                <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>124</width><height>184</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(212)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+      <control type="group" id="303">
+        <height>262</height>
+        <visible>Integer.IsGreater(Container(203).NumItems,0) | Integer.IsGreater(Container(213).NumItems,0)</visible>
+        <control type="label">
+          <left>3</left><top>0</top><width>1500</width><height>44</height>
+          <font>font14</font><label>[B]$INFO[Window.Property(row3)][/B]</label>
+        </control>
+        <control type="list" id="203">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(203).NumItems,0)</visible>
+          <itemlayout width="318" height="218">
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+            <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+              <label>[B]$INFO[ListItem.Label][/B]</label></control>
+            <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+              <label>$INFO[ListItem.Property(meta)]</label></control>
+            <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+              <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="318" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="104" center="155,92" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+              <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+                <label>[B]$INFO[ListItem.Label][/B]</label></control>
+              <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+                <label>$INFO[ListItem.Property(meta)]</label></control>
+              <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+                <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>310</width><height>176</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(203)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+        <control type="list" id="213">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(213).NumItems,0)</visible>
+          <itemlayout width="132" height="218">
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+              <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+            <control type="image"><left>10</left><top>174</top><width>104</width><height>5</height><texture colordiffuse="66FFFFFF">white.png</texture>
+              <visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+            <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+              <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="132" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="106" center="62,96" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+                <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+              <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+                <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>124</width><height>184</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(213)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+      <control type="group" id="304">
+        <height>262</height>
+        <visible>Integer.IsGreater(Container(204).NumItems,0) | Integer.IsGreater(Container(214).NumItems,0)</visible>
+        <control type="label">
+          <left>3</left><top>0</top><width>1500</width><height>44</height>
+          <font>font14</font><label>[B]$INFO[Window.Property(row4)][/B]</label>
+        </control>
+        <control type="list" id="204">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(204).NumItems,0)</visible>
+          <itemlayout width="318" height="218">
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+            <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+              <label>[B]$INFO[ListItem.Label][/B]</label></control>
+            <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+              <label>$INFO[ListItem.Property(meta)]</label></control>
+            <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+              <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="318" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="104" center="155,92" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+              <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+                <label>[B]$INFO[ListItem.Label][/B]</label></control>
+              <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+                <label>$INFO[ListItem.Property(meta)]</label></control>
+              <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+                <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>310</width><height>176</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(204)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+        <control type="list" id="214">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(214).NumItems,0)</visible>
+          <itemlayout width="132" height="218">
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+              <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+            <control type="image"><left>10</left><top>174</top><width>104</width><height>5</height><texture colordiffuse="66FFFFFF">white.png</texture>
+              <visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+            <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+              <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="132" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="106" center="62,96" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+                <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+              <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+                <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>124</width><height>184</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(214)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+      <control type="group" id="305">
+        <height>262</height>
+        <visible>Integer.IsGreater(Container(205).NumItems,0) | Integer.IsGreater(Container(215).NumItems,0)</visible>
+        <control type="label">
+          <left>3</left><top>0</top><width>1500</width><height>44</height>
+          <font>font14</font><label>[B]$INFO[Window.Property(row5)][/B]</label>
+        </control>
+        <control type="list" id="205">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(205).NumItems,0)</visible>
+          <itemlayout width="318" height="218">
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+            <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+              <label>[B]$INFO[ListItem.Label][/B]</label></control>
+            <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+              <label>$INFO[ListItem.Property(meta)]</label></control>
+            <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+              <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="318" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="104" center="155,92" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+              <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+                <label>[B]$INFO[ListItem.Label][/B]</label></control>
+              <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+                <label>$INFO[ListItem.Property(meta)]</label></control>
+              <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+                <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>310</width><height>176</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(205)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+        <control type="list" id="215">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(215).NumItems,0)</visible>
+          <itemlayout width="132" height="218">
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+              <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+            <control type="image"><left>10</left><top>174</top><width>104</width><height>5</height><texture colordiffuse="66FFFFFF">white.png</texture>
+              <visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+            <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+              <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="132" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="106" center="62,96" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+                <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+              <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+                <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>124</width><height>184</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(215)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+      <control type="group" id="306">
+        <height>262</height>
+        <visible>Integer.IsGreater(Container(206).NumItems,0) | Integer.IsGreater(Container(216).NumItems,0)</visible>
+        <control type="label">
+          <left>3</left><top>0</top><width>1500</width><height>44</height>
+          <font>font14</font><label>[B]$INFO[Window.Property(row6)][/B]</label>
+        </control>
+        <control type="list" id="206">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(206).NumItems,0)</visible>
+          <itemlayout width="318" height="218">
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+            <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+              <label>[B]$INFO[ListItem.Label][/B]</label></control>
+            <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+              <label>$INFO[ListItem.Property(meta)]</label></control>
+            <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+              <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="318" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="104" center="155,92" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+              <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+                <label>[B]$INFO[ListItem.Label][/B]</label></control>
+              <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+                <label>$INFO[ListItem.Property(meta)]</label></control>
+              <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+                <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>310</width><height>176</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(206)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+        <control type="list" id="216">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(216).NumItems,0)</visible>
+          <itemlayout width="132" height="218">
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+              <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+            <control type="image"><left>10</left><top>174</top><width>104</width><height>5</height><texture colordiffuse="66FFFFFF">white.png</texture>
+              <visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+            <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+              <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="132" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="106" center="62,96" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+                <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+              <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+                <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>124</width><height>184</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(216)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+      <control type="group" id="307">
+        <height>262</height>
+        <visible>Integer.IsGreater(Container(207).NumItems,0) | Integer.IsGreater(Container(217).NumItems,0)</visible>
+        <control type="label">
+          <left>3</left><top>0</top><width>1500</width><height>44</height>
+          <font>font14</font><label>[B]$INFO[Window.Property(row7)][/B]</label>
+        </control>
+        <control type="list" id="207">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(207).NumItems,0)</visible>
+          <itemlayout width="318" height="218">
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+            <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+              <label>[B]$INFO[ListItem.Label][/B]</label></control>
+            <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+              <label>$INFO[ListItem.Property(meta)]</label></control>
+            <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+              <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="318" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="104" center="155,92" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+              <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+                <label>[B]$INFO[ListItem.Label][/B]</label></control>
+              <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+                <label>$INFO[ListItem.Property(meta)]</label></control>
+              <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+                <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>310</width><height>176</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(207)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+        <control type="list" id="217">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(217).NumItems,0)</visible>
+          <itemlayout width="132" height="218">
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+              <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+            <control type="image"><left>10</left><top>174</top><width>104</width><height>5</height><texture colordiffuse="66FFFFFF">white.png</texture>
+              <visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+            <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+              <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="132" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="106" center="62,96" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+                <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+              <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+                <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>124</width><height>184</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(217)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+      <control type="group" id="308">
+        <height>262</height>
+        <visible>Integer.IsGreater(Container(208).NumItems,0) | Integer.IsGreater(Container(218).NumItems,0)</visible>
+        <control type="label">
+          <left>3</left><top>0</top><width>1500</width><height>44</height>
+          <font>font14</font><label>[B]$INFO[Window.Property(row8)][/B]</label>
+        </control>
+        <control type="list" id="208">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(208).NumItems,0)</visible>
+          <itemlayout width="318" height="218">
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+            <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+              <label>[B]$INFO[ListItem.Label][/B]</label></control>
+            <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+              <label>$INFO[ListItem.Property(meta)]</label></control>
+            <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+              <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="318" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="104" center="155,92" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+              <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+                <label>[B]$INFO[ListItem.Label][/B]</label></control>
+              <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+                <label>$INFO[ListItem.Property(meta)]</label></control>
+              <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+                <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>310</width><height>176</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(208)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+        <control type="list" id="218">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(218).NumItems,0)</visible>
+          <itemlayout width="132" height="218">
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+              <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+            <control type="image"><left>10</left><top>174</top><width>104</width><height>5</height><texture colordiffuse="66FFFFFF">white.png</texture>
+              <visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+            <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+              <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="132" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="106" center="62,96" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+                <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+              <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+                <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>124</width><height>184</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(218)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+      <control type="group" id="309">
+        <height>262</height>
+        <visible>Integer.IsGreater(Container(209).NumItems,0) | Integer.IsGreater(Container(219).NumItems,0)</visible>
+        <control type="label">
+          <left>3</left><top>0</top><width>1500</width><height>44</height>
+          <font>font14</font><label>[B]$INFO[Window.Property(row9)][/B]</label>
+        </control>
+        <control type="list" id="209">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(209).NumItems,0)</visible>
+          <itemlayout width="318" height="218">
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+            <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+              <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+            <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+              <label>[B]$INFO[ListItem.Label][/B]</label></control>
+            <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+              <label>$INFO[ListItem.Property(meta)]</label></control>
+            <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+              <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="318" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="104" center="155,92" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>306</width><height>172</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="image"><left>2</left><top>78</top><width>306</width><height>100</height><texture>shade-bottom.png</texture></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B]$INFO[ListItem.Property(number)][/B]</label><visible>String.IsEmpty(ListItem.Property(badge))</visible></control>
+              <control type="label"><left>12</left><top>12</top><width>110</width><height>30</height><font>font12</font>
+                <label>[B][COLOR FFFF4757]$INFO[ListItem.Property(badge)][/COLOR][/B]</label></control>
+              <control type="label"><left>14</left><top>124</top><width>284</width><height>34</height><font>font13</font>
+                <label>[B]$INFO[ListItem.Label][/B]</label></control>
+              <control type="label"><left>14</left><top>152</top><width>284</width><height>26</height><font>font10</font><textcolor>FFC4CBDA</textcolor>
+                <label>$INFO[ListItem.Property(meta)]</label></control>
+              <control type="progress"><left>14</left><top>182</top><width>282</width><height>4</height>
+                <texturebg colordiffuse="33FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>310</width><height>176</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(209)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+        <control type="list" id="219">
+          <left>0</left><top>44</top><width>1875</width><height>218</height>
+          <orientation>horizontal</orientation>
+          <scrolltime tween="cubic" easing="out">200</scrolltime>
+                    <visible>Integer.IsGreater(Container(219).NumItems,0)</visible>
+          <itemlayout width="132" height="218">
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+            <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+              <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+            <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+              <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+            <control type="image"><left>10</left><top>174</top><width>104</width><height>5</height><texture colordiffuse="66FFFFFF">white.png</texture>
+              <visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+            <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+              <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+              <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          </itemlayout>
+          <focusedlayout width="132" height="218">
+            <control type="group">
+              <animation effect="zoom" start="100" end="106" center="62,96" time="150" reversible="false">Focus</animation>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+              <control type="image"><left>2</left><top>6</top><width>120</width><height>180</height>
+                <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+              <control type="label"><left>8</left><top>10</top><width>108</width><height>170</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+                <label>$INFO[ListItem.Label]</label><visible>String.IsEmpty(ListItem.Art(thumb))</visible></control>
+              <control type="progress"><left>10</left><top>174</top><width>104</width><height>5</height>
+                <texturebg/><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+                <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+              <control type="image"><left>0</left><top>4</top><width>124</width><height>184</height>
+                <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(219)</visible></control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+    </control>
+    <control type="label">
+      <left>48</left><top>480</top><width>1400</width><height>50</height>
+      <font>font14</font><textcolor>FF8D97AD</textcolor>
+      <label>$INFO[Window.Property(status)]</label>
+    </control>
+
+    <control type="label">
+      <left>48</left><top>1030</top><width>1840</width><height>40</height>
+      <font>font12</font><textcolor>FF8D97AD</textcolor>
+      <label>[COLOR FFEEF2FA][B]OK[/B][/COLOR] Watch / Open     [COLOR FFEEF2FA][B]Arrows[/B][/COLOR] Move     [COLOR FFEEF2FA][B]Menu[/B][/COLOR] Options     [COLOR FFEEF2FA][B]0-9[/B][/COLOR] Tune     [COLOR FFEEF2FA][B]Back[/B][/COLOR] $INFO[Window.Property(backhint)]</label>
+    </control>
+    <!-- the number being typed -->
+    <control type="group">
+      <visible>!String.IsEmpty(Window.Property(digits))</visible>
+      <control type="image">
+        <left>1600</left><top>110</top><width>270</width><height>130</height>
+        <texture border="12" colordiffuse="F00E121C">round.png</texture>
+      </control>
+      <control type="label">
+        <left>1600</left><top>120</top><width>270</width><height>110</height>
+        <align>center</align><aligny>center</aligny><font>font60</font><textcolor>FFFFC83D</textcolor>
+        <label>[B]$INFO[Window.Property(digits)][/B]</label>
+      </control>
+    </control>
+  </controls>
+</window>

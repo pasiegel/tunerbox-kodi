@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TunerBox's On Demand: the picture and the highlighted title's details on top, categories on the left, tabs
+     and posters on the right. ui.OnDemand fills lists 200 (tabs), 300 (categories) and 400 (posters). -->
+<window>
+  <defaultcontrol always="true">400</defaultcontrol>
+  <animation effect="fade" time="200">WindowOpen</animation>
+  <animation effect="fade" time="150">WindowClose</animation>
+  <controls>
+    <control type="image">
+      <texture colordiffuse="FF07090F">white.png</texture>
+    </control>
+    <control type="image">
+      <left>43</left><top>25</top><width>576</width><height>326</height>
+      <texture border="12" colordiffuse="FF121722">round.png</texture>
+    </control>
+    <control type="videowindow">
+      <left>45</left><top>27</top><width>572</width><height>322</height>
+      <visible>Player.HasVideo</visible>
+    </control>
+    <control type="image">
+      <left>45</left><top>27</top><width>572</width><height>322</height>
+      <aspectratio>keep</aspectratio>
+      <texture background="true">$INFO[Container(400).ListItem.Art(thumb)]</texture>
+      <visible>!Player.HasVideo</visible>
+    </control>
+
+    <!-- the highlighted title -->
+    <control type="label">
+      <left>657</left><top>22</top><width>1000</width><height>66</height>
+      <font>font45</font>
+      <label>[B]$INFO[Container(400).ListItem.Label][/B]</label>
+    </control>
+    <control type="label">
+      <left>660</left><top>88</top><width>1200</width><height>40</height>
+      <font>font14</font><textcolor>FFC4CBDA</textcolor>
+      <label>$INFO[Window.Property(d.meta)]</label>
+    </control>
+    <control type="label">
+      <left>660</left><top>128</top><width>1200</width><height>34</height>
+      <font>font12</font><textcolor>FFFFC83D</textcolor>
+      <label>$INFO[Window.Property(d.tech)]</label>
+    </control>
+    <control type="textbox">
+      <left>660</left><top>166</top><width>1000</width><height>120</height>
+      <font>font12</font><textcolor>FFC4CBDA</textcolor>
+      <label>$INFO[Window.Property(d.plot)]</label>
+    </control>
+    <control type="label">
+      <left>660</left><top>292</top><width>1000</width><height>34</height>
+      <font>font10</font><textcolor>FF8D97AD</textcolor>
+      <label>$INFO[Window.Property(d.cast)]</label>
+    </control>
+    <control type="label">
+      <left>1600</left><top>22</top><width>280</width><height>40</height>
+      <align>right</align><font>font14</font>
+      <label>$INFO[System.Time]</label>
+    </control>
+    <control type="label">
+      <left>1600</left><top>56</top><width>280</width><height>30</height>
+      <align>right</align><font>font10</font><textcolor>FF8D97AD</textcolor>
+      <label>$INFO[System.Date(ddd mmm d)]</label>
+    </control>
+
+    <!-- categories -->
+    <control type="image">
+      <left>43</left><top>372</top><width>326</width><height>656</height>
+      <texture border="12" colordiffuse="FF0C0F17">round.png</texture>
+    </control>
+    <control type="label">
+      <left>60</left><top>378</top><width>300</width><height>44</height>
+      <font>font12</font><textcolor>FFFFC83D</textcolor><label>[B]Categories[/B]</label>
+    </control>
+    <control type="list" id="300">
+      <left>45</left><top>424</top><width>322</width><height>600</height>
+      <onright>400</onright><onup>200</onup>
+      <scrolltime>150</scrolltime>
+      <itemlayout height="54">
+        <control type="label"><left>16</left><top>0</top><width>220</width><height>54</height><aligny>center</aligny>
+          <font>font12</font><textcolor>FFC4CBDA</textcolor><label>[B]$INFO[ListItem.Label][/B]</label></control>
+        <control type="label"><left>200</left><top>0</top><width>106</width><height>54</height><align>right</align><aligny>center</aligny>
+          <font>font10</font><textcolor>FF8D97AD</textcolor><label>$INFO[ListItem.Label2]</label></control>
+        <control type="image"><left>0</left><top>4</top><width>4</width><height>46</height>
+          <texture colordiffuse="FFFFC83D">white.png</texture><visible>ListItem.IsSelected</visible></control>
+      </itemlayout>
+      <focusedlayout height="54">
+        <control type="image"><left>0</left><top>2</top><width>322</width><height>50</height>
+          <texture border="12" colordiffuse="FFFFC83D">round.png</texture><visible>Control.HasFocus(300)</visible></control>
+        <control type="image"><left>0</left><top>2</top><width>322</width><height>50</height>
+          <texture border="12" colordiffuse="FF1E2536">round.png</texture><visible>!Control.HasFocus(300)</visible></control>
+        <control type="label"><left>16</left><top>0</top><width>220</width><height>54</height><aligny>center</aligny>
+          <font>font12</font><textcolor>FF141006</textcolor><label>[B]$INFO[ListItem.Label][/B]</label><visible>Control.HasFocus(300)</visible></control>
+        <control type="label"><left>16</left><top>0</top><width>220</width><height>54</height><aligny>center</aligny>
+          <font>font12</font><textcolor>FFEEF2FA</textcolor><label>[B]$INFO[ListItem.Label][/B]</label><visible>!Control.HasFocus(300)</visible></control>
+        <control type="label"><left>200</left><top>0</top><width>106</width><height>54</height><align>right</align><aligny>center</aligny>
+          <font>font10</font><textcolor>FF8D97AD</textcolor><label>$INFO[ListItem.Label2]</label></control>
+      </focusedlayout>
+    </control>
+
+    <!-- tabs -->
+    <control type="image">
+      <left>380</left><top>372</top><width>1499</width><height>60</height>
+      <texture border="12" colordiffuse="FF0C0F17">round.png</texture>
+    </control>
+    <control type="list" id="200">
+      <left>390</left><top>376</top><width>1480</width><height>52</height>
+      <orientation>horizontal</orientation>
+      <ondown>400</ondown><onleft>300</onleft>
+      <itemlayout width="296" height="52">
+        <control type="label"><left>14</left><top>0</top><width>270</width><height>52</height><aligny>center</aligny>
+          <font>font12</font><textcolor>FFC4CBDA</textcolor><label>[B]$INFO[ListItem.Label][/B] [COLOR FF8D97AD]$INFO[ListItem.Label2][/COLOR]</label></control>
+        <control type="image"><left>8</left><top>48</top><width>200</width><height>4</height>
+          <texture colordiffuse="FFFFC83D">white.png</texture><visible>ListItem.IsSelected</visible></control>
+      </itemlayout>
+      <focusedlayout width="296" height="52">
+        <control type="image"><left>0</left><top>4</top><width>280</width><height>44</height>
+          <texture border="12" colordiffuse="FFFFC83D">round.png</texture><visible>Control.HasFocus(200)</visible></control>
+        <control type="label"><left>14</left><top>0</top><width>270</width><height>52</height><aligny>center</aligny>
+          <font>font12</font><textcolor>FF141006</textcolor><label>[B]$INFO[ListItem.Label][/B] $INFO[ListItem.Label2]</label><visible>Control.HasFocus(200)</visible></control>
+        <control type="label"><left>14</left><top>0</top><width>270</width><height>52</height><aligny>center</aligny>
+          <font>font12</font><textcolor>FFEEF2FA</textcolor><label>[B]$INFO[ListItem.Label][/B] [COLOR FF8D97AD]$INFO[ListItem.Label2][/COLOR]</label><visible>!Control.HasFocus(200)</visible></control>
+        <control type="image"><left>8</left><top>48</top><width>200</width><height>4</height>
+          <texture colordiffuse="FFFFC83D">white.png</texture><visible>ListItem.IsSelected + !Control.HasFocus(200)</visible></control>
+      </focusedlayout>
+    </control>
+
+    <!-- posters -->
+    <control type="panel" id="400">
+      <left>384</left><top>444</top><width>1500</width><height>600</height>
+      <orientation>vertical</orientation>
+      <onleft>300</onleft><onup>200</onup>
+      <scrolltime tween="cubic" easing="out">200</scrolltime>
+      <itemlayout width="187" height="296">
+        <control type="image"><left>6</left><top>8</top><width>175</width><height>262</height>
+          <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+        <control type="label"><left>16</left><top>18</top><width>155</width><height>240</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+          <label>$INFO[ListItem.Label]</label></control>
+        <control type="image"><left>6</left><top>8</top><width>175</width><height>262</height>
+          <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+        <control type="progress"><left>16</left><top>258</top><width>155</width><height>5</height>
+          <texturebg colordiffuse="66FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+          <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+        <control type="label"><left>12</left><top>14</top><width>70</width><height>26</height><font>font10</font>
+          <label>[B][COLOR FFFFC83D]$INFO[ListItem.Property(flag)][/COLOR][/B]</label></control>
+      </itemlayout>
+      <focusedlayout width="187" height="296">
+        <control type="group">
+          <animation effect="zoom" start="100" end="105" center="93,139" time="150" reversible="false">Focus</animation>
+          <control type="image"><left>6</left><top>8</top><width>175</width><height>262</height>
+            <texture border="12" colordiffuse="FF161B28">round.png</texture></control>
+          <control type="label"><left>16</left><top>18</top><width>155</width><height>240</height><font>font12</font><wrapmultiline>true</wrapmultiline>
+            <label>$INFO[ListItem.Label]</label></control>
+          <control type="image"><left>6</left><top>8</top><width>175</width><height>262</height>
+            <aspectratio>scale</aspectratio><texture background="true" diffuse="round.png">$INFO[ListItem.Art(thumb)]</texture></control>
+          <control type="progress"><left>16</left><top>258</top><width>155</width><height>5</height>
+            <texturebg colordiffuse="66FFFFFF">white.png</texturebg><lefttexture/><righttexture/><midtexture colordiffuse="FFFFC83D">white.png</midtexture>
+            <info>ListItem.Property(pct)</info><visible>Integer.IsGreater(ListItem.Property(pct),0)</visible></control>
+          <control type="label"><left>12</left><top>14</top><width>70</width><height>26</height><font>font10</font>
+            <label>[B][COLOR FFFFC83D]$INFO[ListItem.Property(flag)][/COLOR][/B]</label></control>
+          <control type="image"><left>3</left><top>5</top><width>181</width><height>268</height>
+            <texture border="12" colordiffuse="FFFFC83D">ring.png</texture><visible>Control.HasFocus(400)</visible></control>
+        </control>
+      </focusedlayout>
+    </control>
+    <control type="label">
+      <left>390</left><top>620</top><width>1480</width><height>50</height>
+      <align>center</align><font>font14</font><textcolor>FF8D97AD</textcolor>
+      <label>$INFO[Window.Property(status)]</label>
+    </control>
+
+    <control type="label">
+      <left>48</left><top>1036</top><width>1840</width><height>40</height>
+      <font>font12</font><textcolor>FF8D97AD</textcolor>
+      <label>[COLOR FFEEF2FA][B]OK[/B][/COLOR] Play / Open     [COLOR FFEEF2FA][B]Arrows[/B][/COLOR] Tabs / Categories / Titles     [COLOR FFEEF2FA][B]Menu[/B][/COLOR] Options     [COLOR FFEEF2FA][B]*[/B][/COLOR] My List     [COLOR FFEEF2FA][B]Back[/B][/COLOR] Close</label>
+    </control>
+  </controls>
+</window>

@@ -1,0 +1,45 @@
+# TunerBox TV (experimental)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_GB\n"
+
+msgctxt "#30000"
+msgid "TunerBox"
+msgstr ""
+
+msgctxt "#30001"
+msgid "TunerBox address"
+msgstr ""
+
+msgctxt "#30002"
+msgid "The address on TunerBox's Setup page, like 192.168.1.20:8642. Leave it empty to use the TunerBox add-on's."
+msgstr ""
+
+msgctxt "#30003"
+msgid "This device's name"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Shown in TunerBox's Setup › Tuners while it watches. Empty: the TunerBox add-on's, or Kodi."
+msgstr ""
+
+msgctxt "#30005"
+msgid "Start with the last channel playing"
+msgstr ""
+
+msgctxt "#30006"
+msgid "As TunerBox does when the TV turns on: the last channel plays behind Home."
+msgstr ""
+
+msgctxt "#30007"
+msgid "Extra playlist channels in the guide"
+msgstr ""
+
+msgctxt "#30008"
+msgid "The 20000+ channels that aren't on the lineup, after it (and in channel up/down). Off: the lineup only."
+msgstr ""
+
+msgctxt "#30009"
+msgid "Client id"
+msgstr ""

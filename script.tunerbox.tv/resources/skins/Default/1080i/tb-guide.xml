@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TunerBox's guide. The picture and the highlighted show's details are here; ui.Guide draws the grid itself
+     (channel rows and programme cells) with controls it adds, and moves the highlight. -->
+<window>
+  <defaultcontrol always="true">9000</defaultcontrol>
+  <animation effect="fade" time="200">WindowOpen</animation>
+  <animation effect="fade" time="150">WindowClose</animation>
+  <controls>
+    <control type="image">
+      <texture colordiffuse="FF07090F">white.png</texture>
+    </control>
+    <!-- nothing to press here: Guide reads every button itself -->
+    <control type="button" id="9000">
+      <left>-100</left><top>-100</top><width>1</width><height>1</height>
+      <texturefocus/><texturenofocus/>
+    </control>
+
+    <!-- the picture, or the show's picture when nothing plays -->
+    <control type="image">
+      <left>43</left><top>25</top><width>576</width><height>326</height>
+      <texture border="12" colordiffuse="FF121722">round.png</texture>
+    </control>
+    <control type="videowindow">
+      <left>45</left><top>27</top><width>572</width><height>322</height>
+      <visible>Player.HasVideo</visible>
+    </control>
+    <control type="image">
+      <left>45</left><top>27</top><width>572</width><height>322</height>
+      <aspectratio>keep</aspectratio>
+      <texture background="true">$INFO[Window.Property(g.logo)]</texture>
+      <visible>!Player.HasVideo</visible>
+    </control>
+
+    <!-- the highlighted show -->
+    <control type="label">
+      <left>657</left><top>22</top><width>800</width><height>60</height>
+      <font>font37</font>
+      <label>[B]$INFO[Window.Property(g.title)][/B]</label>
+    </control>
+    <control type="label">
+      <left>660</left><top>84</top><width>800</width><height>36</height>
+      <font>font12</font>
+      <label>$INFO[Window.Property(g.badges)]</label>
+    </control>
+    <control type="label">
+      <left>660</left><top>122</top><width>800</width><height>34</height>
+      <font>font12</font><textcolor>FF8D97AD</textcolor>
+      <label>$INFO[Window.Property(g.when)]</label>
+    </control>
+    <control type="textbox">
+      <left>660</left><top>160</top><width>800</width><height>180</height>
+      <font>font12</font><textcolor>FFC4CBDA</textcolor>
+      <label>$INFO[Window.Property(g.descr)]</label>
+    </control>
+    <control type="image">
+      <left>1488</left><top>60</top><width>200</width><height>280</height>
+      <aspectratio aligny="top">keep</aspectratio>
+      <texture background="true">$INFO[Window.Property(g.image)]</texture>
+    </control>
+    <control type="label">
+      <left>1600</left><top>22</top><width>280</width><height>60</height>
+      <align>right</align><font>font32_title</font>
+      <label>[B]$INFO[System.Time][/B]</label>
+    </control>
+    <control type="label">
+      <left>1600</left><top>72</top><width>280</width><height>30</height>
+      <align>right</align><font>font10</font><textcolor>FF8D97AD</textcolor>
+      <label>$INFO[System.Date(ddd mmm d)]</label>
+    </control>
+
+    <!-- filter chips: ui.Guide sets which is on -->
+    <control type="label">
+      <left>45</left><top>385</top><width>1400</width><height>40</height>
+      <font>font12</font><textcolor>FF8D97AD</textcolor>
+      <label>$INFO[Window.Property(g.chips)]</label>
+    </control>
+    <control type="label">
+      <left>1300</left><top>385</top><width>580</width><height>40</height>
+      <align>right</align><font>font10</font><textcolor>FF8D97AD</textcolor>
+      <label>[COLOR FFEEF2FA][B]V[/B][/COLOR] Favorites     [COLOR FFEEF2FA][B]Menu[/B][/COLOR] Genre</label>
+    </control>
+
+    <!-- the grid's frame and time header -->
+    <control type="image">
+      <left>43</left><top>438</top><width>1836</width><height>590</height>
+      <texture border="12" colordiffuse="FF0C0F17">round.png</texture>
+    </control>
+    <control type="label">
+      <left>60</left><top>440</top><width>300</width><height>50</height>
+      <font>font12</font><label>[B]$INFO[Window.Property(g.day)][/B]</label>
+    </control>
+    <control type="label"><left>386</left><top>440</top><width>360</width><height>50</height><font>font12</font><textcolor>FF8D97AD</textcolor>
+      <label>[B]$INFO[Window.Property(g.t0)][/B]</label></control>
+    <control type="label"><left>760</left><top>440</top><width>360</width><height>50</height><font>font12</font><textcolor>FF8D97AD</textcolor>
+      <label>[B]$INFO[Window.Property(g.t1)][/B]</label></control>
+    <control type="label"><left>1134</left><top>440</top><width>360</width><height>50</height><font>font12</font><textcolor>FF8D97AD</textcolor>
+      <label>[B]$INFO[Window.Property(g.t2)][/B]</label></control>
+    <control type="label"><left>1508</left><top>440</top><width>360</width><height>50</height><font>font12</font><textcolor>FF8D97AD</textcolor>
+      <label>[B]$INFO[Window.Property(g.t3)][/B]</label></control>
+    <control type="image"><left>374</left><top>445</top><width>2</width><height>40</height><texture colordiffuse="22FFFFFF">white.png</texture></control>
+    <control type="image"><left>748</left><top>445</top><width>2</width><height>40</height><texture colordiffuse="22FFFFFF">white.png</texture></control>
+    <control type="image"><left>1122</left><top>445</top><width>2</width><height>40</height><texture colordiffuse="22FFFFFF">white.png</texture></control>
+    <control type="image"><left>1496</left><top>445</top><width>2</width><height>40</height><texture colordiffuse="22FFFFFF">white.png</texture></control>
+    <control type="label">
+      <left>60</left><top>600</top><width>1800</width><height>50</height>
+      <align>center</align><font>font14</font><textcolor>FF8D97AD</textcolor>
+      <label>$INFO[Window.Property(g.status)]</label>
+    </control>
+
+    <control type="label">
+      <left>48</left><top>1036</top><width>1840</width><height>40</height>
+      <font>font12</font><textcolor>FF8D97AD</textcolor>
+      <label>[COLOR FFEEF2FA][B]OK[/B][/COLOR] Watch / Record     [COLOR FFEEF2FA][B]Arrows[/B][/COLOR] Move     [COLOR FFEEF2FA][B]Page Up/Down[/B][/COLOR] Page     [COLOR FFEEF2FA][B]Menu[/B][/COLOR] Options     [COLOR FFEEF2FA][B]0-9[/B][/COLOR] Go to channel     [COLOR FFEEF2FA][B]Back[/B][/COLOR] Close</label>
+    </control>
+    <!-- the number being typed -->
+    <control type="group">
+      <visible>!String.IsEmpty(Window.Property(digits))</visible>
+      <control type="image">
+        <left>1600</left><top>110</top><width>270</width><height>130</height>
+        <texture border="12" colordiffuse="F00E121C">round.png</texture>
+      </control>
+      <control type="label">
+        <left>1600</left><top>120</top><width>270</width><height>110</height>
+        <align>center</align><aligny>center</aligny><font>font60</font><textcolor>FFFFC83D</textcolor>
+        <label>[B]$INFO[Window.Property(digits)][/B]</label>
+      </control>
+    </control>
+  </controls>
+</window>

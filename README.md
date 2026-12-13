@@ -33,6 +33,14 @@ If TunerBox's **Require pairing** setting is on, watching still works, but delet
 * **On Demand** plays as a stream from where you start it, so Kodi can't show the length or skip ahead within a title. Resume works: you're asked whether to resume or start over.
 * **Recordings** play as normal files, so skipping, the progress bar and Kodi's own resume all work.
 
+## Experimental: TunerBox's own screens
+
+`script.tunerbox.tv` ("TunerBox TV (experimental)", on the `experimental-screens` branch) shows TunerBox's TV screens in Kodi in place of Kodi's lists: Home with its rows, the guide grid, On Demand, Sports & Events, Recordings, Search, the Main Menu, and the channel banner over the picture. It installs beside the TunerBox add-on and uses its server address if its own setting is empty. Open it from **Add-ons › Program add-ons** (or Video add-ons).
+
+While watching: **Up/Down** or **Channel +/−** change channel, **0–9** tune, **OK** shows the banner and a second **OK** opens the guide, **Left** goes to the last channel, **Menu** opens the Main Menu, **Back** goes to Home with the channel still playing. With a keyboard, TunerBox's letters work where Kodi leaves them free: **G** guide, **H** Home, **O** On Demand, **T** Sports & Events, **D** Recordings, **/** search, **V** favorites in the guide, **\*** or **A** favorite / My List. The full list is under **Menu › Remote buttons and shortcuts**.
+
+Not there yet: multiview, game stats, catch-up, reminders, pausing live TV, and TunerBox's own fonts and genre colours on Home. Keys Kodi keeps for itself (S, E and the remote's Guide button, which open Kodi's own screens) can't be used.
+
 ## Development
 
 The add-on is plain Python (3.8, as Kodi 20 and 21 embed) with no dependencies beyond Kodi.
@@ -44,6 +52,12 @@ plugin.video.tunerbox/      the add-on
     menus.py                each page as a list of items (no Kodi imports)
     pvr.py                  PVR IPTV Simple Client settings
     router.py               Kodi: runs the page or action in the URL
+script.tunerbox.tv/          the experimental screens add-on
+  resources/lib/tbtv/
+    model.py                what each screen shows, as data (no Kodi imports)
+    keys.py                 Kodi's buttons -> TunerBox's (no Kodi imports)
+    ui.py                   the screens (Kodi's WindowXML) and app.py, which moves between them
+  resources/skins/Default/  the screens' layouts; media/ is drawn by tools/make_tv_media.py
 repository.tunerbox/        the Kodi repository add-on
 tests/                      pytest, with stand-ins for Kodi's modules and a fake TunerBox
 tools/build.py              builds dist/: the add-on zips and the repository files
