@@ -15,7 +15,7 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# script.tunerbox.tv: the experimental TunerBox-screens add-on (branch experimental-screens)
+# script.tunerbox.tv: the experimental TunerBox-screens add-on (branch experimental)
 ADDONS = ["plugin.video.tunerbox", "script.tunerbox.tv", "repository.tunerbox"]
 SKIP_DIRS = {"__pycache__"}
 SKIP_FILES = (".pyc", ".pyo")

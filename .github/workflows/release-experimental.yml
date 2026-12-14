@@ -1,0 +1,38 @@
+name: Release (experimental)
+
+# Pushing a tag like tv-v0.0.2 tests the add-ons, builds script.tunerbox.tv's zip and publishes it as a
+# GitHub pre-release, so TunerBox for Kodi's own release stays the latest. (release.yml handles v* tags.)
+on:
+  push:
+    tags: ["tv-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Tests
+        run: |
+          pip install -q pytest
+          python -m pytest -q
+      - name: Build
+        run: python tools/build.py
+      - name: The tag matches the add-on's version
+        run: |
+          ver=$(python -c "import sys; sys.path.insert(0, 'tools'); import build; print(build.version('script.tunerbox.tv'))")
+          echo "addon.xml: $ver, tag: $GITHUB_REF_NAME"
+          test "tv-v$ver" = "$GITHUB_REF_NAME"
+          echo "VER=$ver" >> "$GITHUB_ENV"
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip=dist/zips/script.tunerbox.tv/script.tunerbox.tv-$VER.zip
+          gh release create "$GITHUB_REF_NAME" "$zip" "$zip.sha256" --prerelease --latest=false \
+            --title "TunerBox TV (experimental) $VER" --notes-file .github/release-notes-experimental.md
