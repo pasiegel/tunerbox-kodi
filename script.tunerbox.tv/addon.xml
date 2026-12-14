@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.tunerbox.tv" name="TunerBox TV (experimental)" version="0.0.3" provider-name="PaladinArcade">
+<addon id="script.tunerbox.tv" name="TunerBox TV (experimental)" version="0.0.4" provider-name="PaladinArcade">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
   </requires>
@@ -15,6 +15,6 @@
     <assets>
       <icon>resources/icon.png</icon>
     </assets>
-    <news>0.0.3: reconnects and backup feeds, no-signal and stopped-in-Setup screens, Switch feed; On Demand skipping, audio and subtitles; record marks in the guide. 0.0.1: first experiment: Home, guide, On Demand, Sports &amp; Events, Recordings, search, Main Menu, banner.</news>
+    <news>0.0.4: username and password for a proxy in front of TunerBox (remote access). 0.0.3: reconnects and backup feeds, no-signal and stopped-in-Setup screens, Switch feed; On Demand skipping, audio and subtitles; record marks in the guide. 0.0.1: first experiment: Home, guide, On Demand, Sports &amp; Events, Recordings, search, Main Menu, banner.</news>
   </extension>
 </addon>
