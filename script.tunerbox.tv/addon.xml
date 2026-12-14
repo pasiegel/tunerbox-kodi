@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.tunerbox.tv" name="TunerBox TV (experimental)" version="0.0.1" provider-name="PaladinArcade">
+<addon id="script.tunerbox.tv" name="TunerBox TV (experimental)" version="0.0.2" provider-name="PaladinArcade">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
   </requires>

@@ -39,6 +39,16 @@
       <font>font32_title</font>
       <label>[B]Tuner[COLOR FFFFC83D]Box[/COLOR][/B]</label>
     </control>
+    <!-- this is the experiment, not TunerBox's own screens or the TunerBox add-on -->
+    <control type="image">
+      <left>48</left><top>86</top><width>200</width><height>30</height>
+      <texture border="12" colordiffuse="FFFFC83D">round.png</texture>
+    </control>
+    <control type="label">
+      <left>48</left><top>86</top><width>200</width><height>30</height>
+      <align>center</align><aligny>center</aligny><font>font10</font><textcolor>FF141006</textcolor>
+      <label>[B]EXPERIMENTAL[/B]</label>
+    </control>
     <control type="grouplist" id="100">
       <left>240</left><top>22</top><width>1380</width><height>60</height>
       <orientation>horizontal</orientation>
