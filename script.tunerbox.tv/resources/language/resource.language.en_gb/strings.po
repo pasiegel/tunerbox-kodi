@@ -13,7 +13,7 @@ msgid "TunerBox address"
 msgstr ""
 
 msgctxt "#30002"
-msgid "The address on TunerBox's Setup page, like 192.168.1.20:8642. Leave it empty to use the TunerBox add-on's."
+msgid "The address on TunerBox's Setup page, like 192.168.1.20:8642. From outside your home, the full address of the proxy in front of it, like https://tv.example.com. Leave it empty to use the TunerBox add-on's."
 msgstr ""
 
 msgctxt "#30003"
@@ -42,4 +42,20 @@ msgstr ""
 
 msgctxt "#30009"
 msgid "Client id"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Username (remote access)"
+msgstr ""
+
+msgctxt "#30011"
+msgid "Only when the address is a proxy that asks for a login, like nginx with auth_basic in front of TunerBox. Leave it empty at home: TunerBox itself doesn't ask."
+msgstr ""
+
+msgctxt "#30012"
+msgid "Password (remote access)"
+msgstr ""
+
+msgctxt "#30013"
+msgid "The proxy's password for that username. It's kept in this add-on's settings on this Kodi."
 msgstr ""

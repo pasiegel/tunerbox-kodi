@@ -9,6 +9,21 @@
           <constraints><allowempty>true</allowempty></constraints>
           <control type="edit" format="string"><heading>30001</heading></control>
         </setting>
+        <setting id="username" type="string" label="30010" help="30011">
+          <level>0</level>
+          <default></default>
+          <constraints><allowempty>true</allowempty></constraints>
+          <control type="edit" format="string"><heading>30010</heading></control>
+        </setting>
+        <setting id="password" type="string" label="30012" help="30013">
+          <level>0</level>
+          <default></default>
+          <constraints><allowempty>true</allowempty></constraints>
+          <dependencies>
+            <dependency type="enable"><condition operator="!is" setting="username"></condition></dependency>
+          </dependencies>
+          <control type="edit" format="string"><heading>30012</heading><hidden>true</hidden></control>
+        </setting>
         <setting id="device_name" type="string" label="30003" help="30004">
           <level>0</level>
           <default></default>

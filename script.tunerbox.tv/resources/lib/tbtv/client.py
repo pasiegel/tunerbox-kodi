@@ -1,6 +1,7 @@
 """Talks to a TunerBox server: the same /api/... calls the TV page and the Roku app make. No Kodi imports here.
 A copy of plugin.video.tunerbox's client.py, plus what the screens need (Home, the banner, search).
 Python 3.8, as Kodi 19-21 embeds."""
+import base64
 import json
 import urllib.error
 import urllib.parse
@@ -11,6 +12,10 @@ TIMEOUT = 15
 
 class ApiError(Exception):
     """Something to show the user: the server's own message when it sent one."""
+
+
+class LoginError(ApiError):
+    """The address asks for a username and password (a proxy in front of TunerBox) and didn't take them."""
 
 
 def normalize(address):
@@ -28,17 +33,33 @@ def normalize(address):
 
 
 class Client:
-    def __init__(self, base, client_id="", name="Kodi", cookie="", timeout=TIMEOUT):
+    def __init__(self, base, client_id="", name="Kodi", cookie="", timeout=TIMEOUT, user="", password=""):
         self.base = normalize(base)
         self.client_id = client_id
         self.name = name or "Kodi"
         self.cookie = cookie             # the pairing cookie, when Setup asks for paired devices
         self.timeout = timeout
+        # a login for a proxy in front of TunerBox (nginx's auth_basic, when it's reached from outside):
+        # TunerBox itself never asks for one
+        self.user, self.password = user or "", password or ""
 
     # ------------------------------------------------------------------ plumbing
     def url(self, path, **params):
         q = {k: v for k, v in params.items() if v is not None and v != ""}
         return self.base + path + ("?" + urllib.parse.urlencode(q) if q else "")
+
+    def play(self, url, **options):
+        """An address of this server for Kodi itself to open (a stream): with the login in it when there is one,
+        which Kodi sends as basic auth and leaves out when it logs the address. options: Kodi's own
+        (seekable=0), after a "|"."""
+        if self.user and url.startswith(self.base):
+            scheme, _, rest = url.partition("://")
+            q = lambda v: urllib.parse.quote(v, safe="")
+            url = f"{scheme}://{q(self.user)}:{q(self.password)}@{rest}"
+            options = dict(options, auth="basic")       # send it at once, not after a refusal
+        if options:
+            url += "|" + "&".join(f"{k}={urllib.parse.quote(str(v), safe='')}" for k, v in options.items())
+        return url
 
     def _send(self, method, path, params=None, body=None):
         if not self.base:
@@ -51,11 +72,17 @@ class Client:
             req.add_header("Content-Type", "application/json")
         if self.cookie:
             req.add_header("Cookie", self.cookie)
+        if self.user:
+            token = base64.b64encode(f"{self.user}:{self.password}".encode("utf-8")).decode("ascii")
+            req.add_header("Authorization", "Basic " + token)
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 raw = r.read()
                 return json.loads(raw.decode("utf-8")) if raw else None
         except urllib.error.HTTPError as e:
+            if e.code in (401, 407):
+                raise LoginError("The username or password for this address wasn't accepted" if self.user else
+                                 "This address asks for a username and password") from None
             raise ApiError(_detail(e)) from None
         except (urllib.error.URLError, OSError) as e:
             reason = getattr(e, "reason", e)
@@ -180,7 +207,8 @@ class Client:
 
     def vod_subs(self, item_id, sub_id):
         """[[start, end, text]]. The first time, the server reads the file for them: a minute for a long film."""
-        slow = Client(self.base, self.client_id, self.name, self.cookie, timeout=150)
+        slow = Client(self.base, self.client_id, self.name, self.cookie, timeout=150, user=self.user,
+                      password=self.password)
         return (slow.get("/api/vod/subs/" + urllib.parse.quote(item_id, safe=":") + "/" + urllib.parse.quote(sub_id))
                 or {}).get("cues") or []
 
@@ -210,6 +238,14 @@ class Client:
     # ------------------------------------------------------------------ sports
     def sports(self, tab="now"):
         return self.get("/api/sports", tab=tab) or {}
+
+
+def bare(path):
+    """A path Kodi is playing, as the add-on asked for it: without |options, or a login in the address."""
+    path = (path or "").split("|", 1)[0]
+    scheme, sep, rest = path.partition("://")
+    host, slash, tail = rest.partition("/")
+    return scheme + sep + host.rpartition("@")[2] + slash + tail if sep else path
 
 
 def _detail(e):

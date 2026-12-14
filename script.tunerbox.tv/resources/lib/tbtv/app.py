@@ -14,7 +14,7 @@ import xbmcgui
 import xbmcvfs
 
 from . import keys, model, ui
-from .client import ApiError, Client
+from .client import ApiError, Client, LoginError, bare
 
 ADDON = xbmcaddon.Addon()
 TITLE = "TunerBox"
@@ -47,11 +47,6 @@ class Session:
         self.audio = 0              # the audio track picked (On Demand: the stream is made with it)
         self.sub, self.cues = None, None    # the subtitles picked, and their lines
         self.sub_applied = False    # given to Kodi for the stream playing now (each restart needs them again)
-
-
-def bare(path):
-    """A path Kodi is playing, without the |options added to it."""
-    return (path or "").split("|", 1)[0]
 
 
 class Events(xbmc.Player):
@@ -113,7 +108,8 @@ class App:
             except RuntimeError:
                 pass
         name = name or "Kodi"
-        return Client(server, cid, f"Kodi ({name})" if name != "Kodi" else "Kodi")
+        return Client(server, cid, f"Kodi ({name})" if name != "Kodi" else "Kodi",
+                      user=ADDON.getSetting("username"), password=ADDON.getSetting("password"))
 
     def load_state(self):
         try:
@@ -207,7 +203,7 @@ class App:
         url = self.api.stream_url(number, alt, mode, self.gen + 1 if again else 0)
         # not seekable: otherwise, when the stream is cut (Setup › Tuners › Stop), Kodi asks for it again at
         # once by itself, and TunerBox takes a screen asking as it meaning to watch: the stop would be forgotten
-        play = url + "|seekable=0"
+        play = self.api.play(url, seekable=0)
         li = xbmcgui.ListItem(f"{number} {ch.get('name') or ''}".strip(), path=play, offscreen=True)
         li.setMimeType("video/mp2t")
         li.setContentLookup(False)
@@ -230,7 +226,7 @@ class App:
         self.save_state()
 
     def started(self, what, url):
-        self.tune_started, self.seen_playing, self.expect = time.time(), False, url
+        self.tune_started, self.seen_playing, self.expect = time.time(), False, bare(url)
         self.stop_check_at = self.tune_started + model.STOP_CHECK
         self.audio_only_since, self.idle_since = 0, 0
         self.gen += 1
@@ -375,7 +371,8 @@ class App:
         self.player.showSubtitles(True)
 
     def vod_item(self, s):
-        li = xbmcgui.ListItem(s.title, path=self.api.vod_stream_url(s.key, s.offset, s.audio), offscreen=True)
+        li = xbmcgui.ListItem(s.title, path=self.api.play(self.api.vod_stream_url(s.key, s.offset, s.audio)),
+                              offscreen=True)
         li.setMimeType("video/mp2t")
         li.setContentLookup(False)
         tag = li.getVideoInfoTag()
@@ -426,7 +423,7 @@ class App:
         s = Session("rec", rid, rec.get("title") or "", rec.get("subtitle") or "", rec.get("descr") or "",
                     rec.get("image") or "", dur, 0)
         self.kind, self.session = "rec", s
-        li = xbmcgui.ListItem(s.title, path=self.api.recording_url(rid), offscreen=True)
+        li = xbmcgui.ListItem(s.title, path=self.api.play(self.api.recording_url(rid)), offscreen=True)
         li.setContentLookup(False)
         self.started(f"rec {rid}", li.getPath())
         self.player.play(li.getPath(), li, True)
@@ -613,6 +610,9 @@ class App:
             return
         try:
             self.api.check()
+        except LoginError as e:
+            if not self.ask_login(str(e)):
+                return
         except ApiError as e:
             if not xbmcgui.Dialog().yesno(TITLE, f"{e}\n\nChange the TunerBox address?", yeslabel="Change", nolabel="Close"):
                 return
@@ -710,9 +710,13 @@ class App:
         addr = xbmcgui.Dialog().input("TunerBox address (e.g. 192.168.1.20:8642)", ADDON.getSetting("server"))
         if not addr:
             return False
-        c = Client(addr)
+        c = Client(addr, user=ADDON.getSetting("username"), password=ADDON.getSetting("password"))
         try:
             name = c.check()
+        except LoginError as e:
+            ADDON.setSetting("server", c.base)
+            self.api = self.make_client()
+            return self.ask_login(str(e))
         except ApiError as e:
             xbmcgui.Dialog().ok(TITLE, str(e))
             return False
@@ -720,6 +724,32 @@ class App:
         self.api = self.make_client()
         notify(f"Connected to {name}")
         return True
+
+    def ask_login(self, why):
+        """The address is behind a proxy that asks for a login (TunerBox reached from outside): ask for it, and
+        keep it in the add-on's settings once the server answers with it."""
+        while True:
+            if not xbmcgui.Dialog().yesno(TITLE, f"{why}.\n\nEnter the username and password for {self.api.base}?",
+                                          yeslabel="Enter", nolabel="Close", defaultbutton=xbmcgui.DLG_YESNO_YES_BTN):
+                return False
+            user = xbmcgui.Dialog().input("Username", ADDON.getSetting("username"))
+            if not user:
+                return False
+            password = xbmcgui.Dialog().input("Password", option=xbmcgui.ALPHANUM_HIDE_INPUT)
+            c = Client(self.api.base, user=user, password=password)
+            try:
+                name = c.check()
+            except LoginError as e:
+                why = str(e)
+                continue
+            except ApiError as e:
+                xbmcgui.Dialog().ok(TITLE, str(e))
+                return False
+            ADDON.setSetting("username", user)
+            ADDON.setSetting("password", password)
+            self.api = self.make_client()
+            notify(f"Connected to {name}")
+            return True
 
     # ------------------------------------------------------------------ On Demand titles
     def open_vod(self, item_id):

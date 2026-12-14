@@ -41,6 +41,8 @@ While watching: **Up/Down** or **Channel +/−** change channel, **0–9** tune,
 
 As on TunerBox's TV page, a channel that drops is reconnected, then its backup feeds are tried (the channel's **Menu › Switch feed** picks one yourself); a channel showing sound with no picture is asked for again as H.264; and when nothing plays it says why: no signal, every connection in use (and by what), or stopped in Setup › Tuners. Playing a movie, show or recording: **Left/Right** go back 10 s / ahead 30 s (presses in a row add up, holding goes faster), **Channel +/−** 5 minutes, and **Menu** picks the audio track and subtitles. On Demand streams aren't seekable, so a skip starts the stream again from the new point, as TunerBox's TV page does. The guide marks shows set to record (●, ●● for a series, ● REC while recording).
 
+From outside your home, through a reverse proxy that asks for a login (nginx with `auth_basic` in front of TunerBox, say): put the proxy's full address (`https://tv.example.com`) in the add-on's **TunerBox address**, and its **Username** and **Password** in the settings below it, or enter them when the add-on asks. Its own requests send them, and the streams it plays have them in the address (Kodi leaves them out of its log). TunerBox itself needs no change. The password is kept in the add-on's settings on that Kodi. Kodi's own TV section (the TunerBox add-on's IPTV Simple setup) doesn't work through such a proxy.
+
 Not there yet: multiview, game stats, catch-up, reminders, pausing live TV, and TunerBox's own fonts and genre colours on Home. Keys Kodi keeps for itself (S, E and the remote's Guide button, which open Kodi's own screens) can't be used.
 
 ## Development
