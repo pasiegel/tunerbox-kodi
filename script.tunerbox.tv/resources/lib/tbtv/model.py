@@ -365,6 +365,9 @@ def menu(ch=None, fav=False, playing=False):
         name = f"{ch['number']} {ch.get('name') or ''}".strip()
         out.append(("This channel", "fav", f"★ {'Remove' if fav else 'Add'} {name} {'from' if fav else 'to'} Favorites"))
         out.append(("This channel", "record", "Record the show on now"))
+        if ch.get("alts"):
+            n = int(ch["alts"])
+            out.append(("This channel", "feeds", f"Switch feed ({n} backup{'' if n == 1 else 's'})"))
         out.append(("This channel", "last", "Last channel"))
     out += [("Settings", "settings", "Add-on settings (server address, device name)"),
             ("Settings", "keys", "Remote buttons and shortcuts")]
@@ -393,4 +396,107 @@ KEYS_HELP = [
     ("V", "Favorites / all channels"), ("* or A", "Favorite: add / remove"), ("Page Up / Down", "Page"),
     ("On Demand", ""),
     ("OK", "Play, or open a TV show"), ("Menu, C", "Options"), ("* or A", "My List: add / remove"),
+    ("Playing a movie, show or recording", ""),
+    ("OK", "Pause / play"), ("Left / Right", "Back 10 s / ahead 30 s (hold: faster)"),
+    ("Channel + / \u2013", "Back / ahead 5 minutes"), ("Menu, C", "Audio, subtitles, stop"), ("Back", "Stop"),
 ]
+
+
+# ======================================================================= when live TV goes wrong
+# As TunerBox's own TV screen: a feed that dropped mid-show is reconnected a few times, one that won't start
+# goes on to the channel's backup feeds, and when none plays, the screen says why.
+RETRIES = 3             # reconnects of a feed that dropped mid-show, before its backups are tried
+FAILED_RETRIES = 1      # and of one that never started (Kodi can look idle while it's still opening one)
+NO_PICTURE_WAIT = 4     # seconds of sound with no picture before the channel is asked for as H.264
+STOP_CHECK = 5          # seconds between asking, while live TV plays, whether Setup stopped it
+STOPPED_LIVE = "Someone stopped this in Setup › Tuners. Pick a channel to watch again."
+
+
+def recover(event, alt, alts, retries):
+    """A channel stopped. event: "failed" (never started) or "dropped" (was playing); alt: the feed playing
+    (0 = main); alts: how many backups it has; retries: tries of this feed so far.
+    -> ("retry", alt) reconnect the same feed, ("alt", alt + 1) its next backup, or ("nosignal", alt)."""
+    if retries < (RETRIES if event == "dropped" else FAILED_RETRIES):
+        return ("retry", alt)
+    if alt < alts:
+        return ("alt", alt + 1)
+    return ("nosignal", alt)
+
+
+def busy_text(full):
+    """/api/busy's "full" -> (heading, line) when every connection a playlist allows is in use, else None."""
+    if not full:
+        return None
+    f = full[0]
+    n = f.get("limit") or 0
+    using = [u for x in full for u in x.get("using") or []]
+    what = [f"recording {u.get('title')}" if any(v.get("kind") == "dvr" for v in u.get("viewers") or [])
+            else u.get("title") or "" for u in using]
+    lim = f"{f.get('source') or 'The playlist'} allows {n} connection{'' if n == 1 else 's'} at a time"
+    return ("All connections in use", f"{lim}: {', '.join(w for w in what if w) or 'in use'}.")
+
+
+def feed_rows(feeds, watching):
+    """/api/channels/{n}/feeds -> rows for the Switch feed panel."""
+    rows = []
+    for f in feeds:
+        alt = num(f.get("alt"))
+        tags = [f.get("source") or "", "Watching" if alt == watching else "",
+                "Failed last scan" if f.get("status") == "dead" else ""]
+        rows.append({"label": f.get("name") or f"Feed {alt + 1}", "badge": "MAIN" if alt == 0 else f"BACKUP {alt}",
+                     "right": " · ".join(t for t in tags if t), "alt": alt})
+    return rows
+
+
+def rec_mark(p, now):
+    """A guide cell's DVR mark: "● REC" recording now, "●" set to record, "●●" a series rule's title."""
+    rec = p.get("rec") or ""
+    if rec and now < p["stop"] and (rec == "recording" or p["start"] <= now):
+        return "● REC"
+    if rec:
+        return "●"
+    return "●●" if p.get("series") else ""
+
+
+# ======================================================================= On Demand skipping
+class SkipRun:
+    """Left/Right as on TunerBox's TV: presses close together make one jump, and holding the button makes the
+    steps bigger: the press's own step, then 60 s after 1.5 s held, 180 s after 4 s, 600 s after 8 s."""
+    REPEAT = 0.12       # key repeats faster than this are left out
+    GAP = 0.6           # a pause this long: the jump is made, and the next press starts afresh
+
+    def __init__(self):
+        self.dir, self.start, self.last = 0, 0.0, 0.0
+
+    def step(self, delta, t):
+        """-> seconds to move for this press (0: a repeat to leave out)."""
+        d = 1 if delta > 0 else -1
+        if d != self.dir or t - self.last > self.GAP:
+            self.dir, self.start, self.last = d, t, 0.0
+        if t - self.last < self.REPEAT:
+            return 0
+        self.last = t
+        held = t - self.start
+        big = abs(delta) if held < 1.5 else 60 if held < 4 else 180 if held < 8 else 600
+        return d * max(abs(delta), big)
+
+
+def skip_target(pos, delta, duration):
+    """Where a skip lands: not before the start, nor within 10 s of the end."""
+    to = max(0.0, pos + delta)
+    return min(to, max(0.0, duration - 10)) if duration else to
+
+
+def srt(cues, offset=0.0):
+    """/api/vod/subs cues [[start, end, text]] -> SRT for Kodi, for a stream that starts `offset` seconds in."""
+    def stamp(t):
+        ms = int(round(t * 1000))
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    out, n = [], 0
+    for start, end, text in cues:
+        start, end = start - offset, end - offset
+        if end <= 0 or not text:
+            continue
+        n += 1
+        out.append(f"{n}\n{stamp(max(0.0, start))} --> {stamp(end)}\n{text}\n")
+    return "\n".join(out)

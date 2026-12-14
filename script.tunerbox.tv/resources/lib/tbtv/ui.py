@@ -132,8 +132,8 @@ class Screen:
 
     def need_fullscreen(self, st):
         """An overlay whose picture started after it opened: Kodi won't switch to full-screen video while a
-        dialog is open, so close, and app.App switches and opens the overlay again (once)."""
-        if (st == "playing" and getattr(self, "may_refresh", True) and not self.result
+        dialog is open, so close, and app.App switches and opens the overlay again."""
+        if (st == "playing" and not self.result and time.time() - getattr(self, "opened", 0) > 1
                 and not xbmc.getCondVisibility("Window.IsActive(fullscreenvideo)")):
             self.finish("_fullscreen")
 
@@ -386,7 +386,9 @@ class Guide(xbmcgui.WindowXML, Screen):
                 if cells:
                     p, x, w, before, after = cells[j]
                     title, _ = model.show_title(p)
-                    text = ("‹ " if before else "") + title + (" ›" if after else "")
+                    mark = model.rec_mark(p, now)
+                    text = (("‹ " if before else "") + (f"[COLOR FFFF4757]{mark}[/COLOR] " if mark else "")
+                            + title + (" ›" if after else ""))
                     is_focus = p is pick
                     airing = p["start"] <= now < p["stop"]
                     accent = GENRE_ACCENT.get(p.get("genre") or "")
@@ -428,8 +430,10 @@ class Guide(xbmcgui.WindowXML, Screen):
         b = model.badges(p)
         colors = {"LIVE": "FFFF4757", "NEW": "FF2ED47A"}
         badge_text = "  ".join(f"[COLOR {colors.get(x, DIM)}][B]{x}[/B][/COLOR]" for x in b)
-        if p.get("rec"):
-            badge_text += "  [COLOR FFFF4757][B]● REC[/B][/COLOR]"
+        mark = model.rec_mark(p, time.time())
+        if mark:
+            what = {"● REC": "● RECORDING", "●": "● SET TO RECORD", "●●": "●● SERIES"}[mark]
+            badge_text += f"  [COLOR FFFF4757][B]{what}[/B][/COLOR]"
         self.setProperty("g.badges", badge_text)
         when = f"{time.strftime('%a, %b %d', time.localtime(p['start'])).replace(' 0', ' ')} {model.span(p)} · {ch['number']} {ch.get('name') or ''}"
         self.setProperty("g.when", when)
@@ -545,6 +549,8 @@ class Guide(xbmcgui.WindowXML, Screen):
             ch, p = self.current()
             if ch and p:
                 self.app.record(ch["number"], p)
+                self.cache = {k2: v for k2, v in self.cache.items() if k2[0] != ch["number"]}
+                self.render()
         elif k == "back":
             if not self.digits.clear():
                 self.finish("back")
@@ -798,7 +804,8 @@ class Live(xbmcgui.WindowXMLDialog, Screen):
         self.toast_until = 0
         self.nowinfo, self.nowinfo_at = None, 0
         self.digits = Digits(self, self.tune_typed)
-        self.started = time.time()
+        self.started = self.opened = time.time()
+        self.app.live_open = True
         self.ticker = Ticker(self.tick, 0.25, win=self)
         self.ticker.start()
         self.setProperty("b.hints", "[B]OK[/B] Guide     [B]Up/Down[/B] Channel     [B]Left[/B] Last channel     "
@@ -843,19 +850,17 @@ class Live(xbmcgui.WindowXMLDialog, Screen):
         if self.toast_until and now > self.toast_until:
             self.setProperty("toast", "")
             self.toast_until = 0
+        # app.App's watcher reconnects, tries backup feeds, or says why nothing plays: this shows it
         st = self.app.tune_state()
-        if st == "tuning":
-            self.setProperty("status", "Tuning…")
-        elif st == "failed":
-            self.setProperty("status", "No signal")
-            self.setProperty("s.sub", self.app.tune_error or "The channel didn't start. Try another, or try again.")
+        status = self.app.live_status()
+        if status:
+            self.setProperty("status", status[0])
+            self.setProperty("s.sub", status[1])
         else:
             self.setProperty("status", "")
             self.need_fullscreen(st)
         ch = self.app.current_channel()
         self.setProperty("s.number", ch["number"] if ch else "")
-        if st == "stopped":
-            self.finish("home")
 
     # ------------------------------------------------------------------ buttons
     def tune(self, number):
@@ -925,6 +930,7 @@ class Live(xbmcgui.WindowXMLDialog, Screen):
             self.shortcut(k)
 
     def close(self):
+        self.app.live_open = False
         if getattr(self, "ticker", None):
             self.ticker.stop.set()
         super().close()
@@ -933,13 +939,17 @@ class Live(xbmcgui.WindowXMLDialog, Screen):
 class Playback(xbmcgui.WindowXMLDialog, Screen):
     """On Demand and recordings: OK pauses, left/right skip, Back stops (and the position is saved)."""
 
+    SEEK_WAIT = 0.6     # after the last press: several presses make one jump (On Demand restarts the stream)
+
     def onInit(self):
         self.banner_until = 0
         self.toast_until = 0
-        self.ticker = Ticker(self.tick, 0.5, win=self)
+        self.run, self.target, self.seek_at = model.SkipRun(), None, 0
+        self.opened = time.time()
+        self.ticker = Ticker(self.tick, 0.2, win=self)
         self.ticker.start()
-        self.setProperty("b.hints", "[B]OK[/B] Pause / Play     [B]Left/Right[/B] Back 10 s / ahead 30 s     "
-                                    "[B]Up/Down[/B] Details     [B]Back[/B] Stop")
+        self.setProperty("b.hints", "[B]OK[/B] Pause     [B]Left/Right[/B] Back 10 s / ahead 30 s (hold: faster)     "
+                                    "[B]Ch +/\u2013[/B] 5 min     [B]Menu[/B] Audio, subtitles     [B]Back[/B] Stop")
         self.show_banner()
 
     def show_banner(self):
@@ -949,7 +959,7 @@ class Playback(xbmcgui.WindowXMLDialog, Screen):
 
     def fill_banner(self):
         s = self.session
-        pos, dur = self.app.position(), s.duration
+        pos, dur = (self.target if self.target is not None else self.app.position()), s.duration
         self.setProperty("b.number", "")
         self.setProperty("b.title", s.title)
         self.setProperty("b.subtitle", s.subtitle)
@@ -957,10 +967,25 @@ class Playback(xbmcgui.WindowXMLDialog, Screen):
         self.setProperty("b.pct", str(int(100 * pos / dur)) if dur else "0")
         self.setProperty("b.descr", s.plot)
         self.setProperty("b.image", s.image)
-        self.setProperty("b.badges", "[COLOR FF8D97AD][B]PAUSED[/B][/COLOR]" if xbmc.getCondVisibility("Player.Paused") else "")
+        self.setProperty("b.badges", "[COLOR FFFFC83D][B]SKIPPING…[/B][/COLOR]" if self.target is not None else (
+            "[COLOR FF8D97AD][B]PAUSED[/B][/COLOR]" if xbmc.getCondVisibility("Player.Paused") else ""))
+
+    def skip(self, delta, hold=True):
+        if hold:
+            delta = self.run.step(delta, time.time())
+            if not delta:
+                return
+        at = self.target if self.target is not None else self.app.position()
+        self.target = model.skip_target(at, delta, self.session.duration)
+        self.seek_at = time.time() + self.SEEK_WAIT
+        self.show_banner()
 
     def tick(self):
         now = time.time()
+        if self.target is not None and now >= self.seek_at:
+            to, self.target = self.target, None
+            self.app.seek_to(to)
+        self.app.apply_subs()
         if self.banner_until:
             if now > self.banner_until and not xbmc.getCondVisibility("Player.Paused"):
                 self.setProperty("banner", "")
@@ -985,11 +1010,13 @@ class Playback(xbmcgui.WindowXMLDialog, Screen):
             xbmc.sleep(150)
             self.show_banner()
         elif k in ("left", "rew"):
-            self.app.skip(-10)
-            self.show_banner()
+            self.skip(-10)
         elif k in ("right", "ff"):
-            self.app.skip(30)
-            self.show_banner()
+            self.skip(30)
+        elif k in ("ch+", "pgup"):      # as TunerBox's TV: Channel Up goes back 5 minutes, Down ahead
+            self.skip(-300, hold=False)
+        elif k in ("ch-", "pgdn"):
+            self.skip(300, hold=False)
         elif k in ("up", "down", "info"):
             if self.banner_until:
                 self.setProperty("banner", "")
@@ -1000,11 +1027,38 @@ class Playback(xbmcgui.WindowXMLDialog, Screen):
             xbmc.log(f"[script.tunerbox.tv] {k}: stop playback", xbmc.LOGINFO)
             self.finish("stopped")
         elif k == "menu":
-            pick = xbmcgui.Dialog().contextmenu(["Audio and subtitles (Kodi)", "Stop"])
-            if pick == 0:
-                xbmc.executebuiltin("ActivateWindow(osdaudiosettings)")
-            elif pick == 1:
-                self.finish("stopped")
+            self.menu()
+
+    def menu(self):
+        """Audio tracks and subtitles (titles from your own libraries), and Stop."""
+        s = self.session
+        tr = self.app.tracks(s)
+        audio = tr.get("audio") or []
+        subs = [x for x in tr.get("subs") or [] if not x.get("picture")]     # picture subtitles can't be sent
+        entries = []
+        if len(audio) > 1:
+            entries += [(("audio", a["n"]), f"Audio: {a.get('label') or 'Track ' + str(a['n'] + 1)}"
+                         + ("   [B](playing)[/B]" if a["n"] == s.audio else "")) for a in audio]
+        if subs:
+            entries.append((("subs", None), "Subtitles: Off" + ("" if s.sub else "   [B](on)[/B]")))
+            for x in subs:
+                name = " · ".join(v for v in (x.get("label"), x.get("lang") if x.get("lang") not in (x.get("label") or "") else "",
+                                               "forced" if x.get("forced") else "") if v)
+                entries.append((("subs", x["id"]), f"Subtitles: {name or x['id']}" + ("   [B](on)[/B]" if s.sub == x["id"] else "")))
+        if not entries and s.kind == "vod":
+            entries.append((("none", None), "No other audio or subtitles for this title"))
+        entries.append((("stop", None), "Stop"))
+        pick = xbmcgui.Dialog().contextmenu([label for _, label in entries])
+        if pick < 0:
+            return
+        (what, val), _ = entries[pick]
+        if what == "audio":
+            self.app.set_audio(val)
+            self.show_banner()
+        elif what == "subs":
+            self.app.set_subs(val)
+        elif what == "stop":
+            self.finish("stopped")
 
     def close(self):
         if getattr(self, "ticker", None):

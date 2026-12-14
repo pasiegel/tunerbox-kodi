@@ -33,7 +33,8 @@ def debug(msg):
 
 
 def notify(msg, error=False):
-    xbmcgui.Dialog().notification(TITLE, msg, xbmcgui.NOTIFICATION_ERROR if error else xbmcgui.NOTIFICATION_INFO, 3000)
+    xbmcgui.Dialog().notification(TITLE, msg, xbmcgui.NOTIFICATION_ERROR if error else xbmcgui.NOTIFICATION_INFO,
+                                  6000 if error else 3000)
 
 
 class Session:
@@ -42,6 +43,31 @@ class Session:
     def __init__(self, kind, key, title="", subtitle="", plot="", image="", duration=0.0, offset=0.0):
         self.kind, self.key, self.title, self.subtitle = kind, key, title, subtitle
         self.plot, self.image, self.duration, self.offset = plot, image, float(duration or 0), float(offset or 0)
+        self.tracks = None          # /api/vod/tracks, once asked for
+        self.audio = 0              # the audio track picked (On Demand: the stream is made with it)
+        self.sub, self.cues = None, None    # the subtitles picked, and their lines
+        self.sub_applied = False    # given to Kodi for the stream playing now (each restart needs them again)
+
+
+def bare(path):
+    """A path Kodi is playing, without the |options added to it."""
+    return (path or "").split("|", 1)[0]
+
+
+class Events(xbmc.Player):
+    """Kodi's word that the sound or picture of what we asked for has started. (Kodi tells only a Player made in
+    a thread that waits on it: App.watch_live. Its isPlayingVideo can be left over from the stream before.)"""
+
+    def __init__(self, app):
+        super().__init__()
+        self.app = app
+
+    def onAVStarted(self):
+        try:
+            if bare(self.getPlayingFile()) == self.app.expect:
+                self.app.av_started = self.app.gen
+        except RuntimeError:
+            pass
 
 
 class App:
@@ -57,7 +83,19 @@ class App:
         self._favs, self._favs_at = None, 0
         self.kind = None            # "live", "vod", "rec": what we started playing
         self.session = None
-        self.tune_started, self.seen_playing, self.tune_error, self.expect = 0, False, "", ""
+        self.tune_started, self.seen_playing, self.expect = 0, False, ""
+        self.stop_check_at = 0
+        self.gen = 0                # counts what was started, so the watcher doesn't act on something since replaced
+        # live TV: the feed playing (0 = main), "h264" if asked for converted, reconnects of this feed so far
+        self.alt, self.mode, self.retries = 0, "", 0
+        self.h264 = set()           # (number, alt) that played sound with no picture: converted from then on
+        self.audio_only_since = 0
+        self.note, self.note_until = "", 0      # "Trying backup feed 2…" for the banner
+        self.final = None           # (heading, line) once the channel can't be played: "No signal" ...
+        self.live_open = False      # the banner overlay is up (it shows `final` itself)
+        self.quit = False
+        self.idle_since = 0         # when Kodi was last seen not playing anything (0: it is)
+        self.av_started = -1        # the `gen` whose sound or picture Kodi said has started
 
     # ------------------------------------------------------------------ settings and state
     def make_client(self):
@@ -151,8 +189,8 @@ class App:
         return model.find(self.channels(), n) or {"number": str(n), "name": "", "logo": ""}
 
     def live_playing(self):
-        """Live TV is on: playing, or a channel still starting."""
-        return self.kind == "live" and self.tune_state() in ("playing", "tuning")
+        """Live TV is on: playing, a channel still starting, or one the watcher is getting going again."""
+        return self.kind == "live" and not self.final
 
     def now_text(self):
         ch = self.current_channel() if self.live_playing() else None
@@ -161,21 +199,29 @@ class App:
     def step(self, delta):
         return model.step(model.lineup(self.channels(), self.extras_in_guide()), self.state.get("current"), delta)
 
-    def tune(self, number):
+    def tune(self, number, alt=0, again=False):
+        """Play a channel: its main feed, or backup `alt`. again: the watcher starting it again (not the viewer)."""
         number = str(number)
         ch = model.find(self.channels(), number) or {"number": number, "name": ""}
-        li = xbmcgui.ListItem(f"{number} {ch.get('name') or ''}".strip(), path=self.api.stream_url(number))
+        mode = "h264" if (number, alt) in self.h264 else ""
+        url = self.api.stream_url(number, alt, mode, self.gen + 1 if again else 0)
+        # not seekable: otherwise, when the stream is cut (Setup › Tuners › Stop), Kodi asks for it again at
+        # once by itself, and TunerBox takes a screen asking as it meaning to watch: the stop would be forgotten
+        play = url + "|seekable=0"
+        li = xbmcgui.ListItem(f"{number} {ch.get('name') or ''}".strip(), path=play, offscreen=True)
         li.setMimeType("video/mp2t")
         li.setContentLookup(False)
         li.getVideoInfoTag().setTitle(li.getLabel())
         if ch.get("logo"):
             li.setArt({"thumb": ch["logo"], "icon": ch["logo"]})
         self.kind, self.session = "live", None
-        url = self.api.stream_url(number)
-        self.started(number, url)
+        self.alt, self.mode, self.final = alt, mode, None
+        if not again:
+            self.retries, self.note = 0, ""
+        self.started(f"{number}" + (f" feed {alt}" if alt else "") + (" as H.264" if mode else ""), url)
         # windowed: Kodi would otherwise switch to full screen when the picture starts, over whatever screen
         # is up by then (the guide, Home), and that screen would be lost; fullscreen() switches when it's wanted
-        self.player.play(url, li, True)
+        self.player.play(play, li, True)
         cur = self.state.get("current")
         if cur is not None and str(cur) != number:
             self.state["last"] = str(cur)
@@ -184,7 +230,10 @@ class App:
         self.save_state()
 
     def started(self, what, url):
-        self.tune_started, self.seen_playing, self.tune_error, self.expect = time.time(), False, "", url
+        self.tune_started, self.seen_playing, self.expect = time.time(), False, url
+        self.stop_check_at = self.tune_started + model.STOP_CHECK
+        self.audio_only_since, self.idle_since = 0, 0
+        self.gen += 1
         log(f"play {what}")
 
     def tune_state(self):
@@ -200,18 +249,37 @@ class App:
             debug(f"state {st} (playing {f[:90]!r}, expecting {self.expect[:90]!r})")
         return st
 
+    def ours(self):
+        """Kodi is playing what we asked for last (picture or not), and has said it started."""
+        try:
+            if not (self.player.isPlaying() and bare(self.player.getPlayingFile()) == self.expect):
+                return False
+            if self.av_started != self.gen:
+                # the event was missed, but the clock is running: it has started. (Just after a switch the clock
+                # still shows the stream before: no more time than has passed since this one was asked for.)
+                t = self.player.getTime()
+                if 1.0 < t < time.time() - self.tune_started:
+                    self.av_started = self.gen
+            return self.av_started == self.gen
+        except RuntimeError:
+            return False
+
     def _tune_state(self):
-        if self.player.isPlayingVideo():
-            try:
-                ours = self.player.getPlayingFile() == self.expect
-            except RuntimeError:
-                ours = False
-            if ours:
-                self.seen_playing = True
-                return "playing"
+        if self.ours() and (self.player.isPlayingVideo() or self.mode or self.kind != "live"):
+            # sound only counts once it's converted: before that the watcher asks for the picture as H.264
+            self.seen_playing = True
+            return "playing"
         if self.seen_playing:
             return "stopped"
-        return "tuning" if time.time() - self.tune_started < TUNE_WAIT else "failed"
+        # Kodi counts as playing from the moment it starts opening a stream: idle means it has given up
+        now = time.time()
+        if self.player.isPlaying():
+            self.idle_since = 0
+        else:
+            self.idle_since = self.idle_since or now
+            if now - self.tune_started > 3 and now - self.idle_since > 2.5:
+                return "failed"
+        return "tuning" if now - self.tune_started < TUNE_WAIT else "failed"
 
     def position(self):
         try:
@@ -220,24 +288,94 @@ class App:
             return 0.0
         return (self.session.offset if self.session and self.session.kind == "vod" else 0.0) + t
 
-    def skip(self, delta):
+    def seek_to(self, to):
+        """Go to `to` seconds into the title or recording playing."""
         s = self.session
         if not s:
             return
-        to = max(0.0, self.position() + delta)
-        if s.duration:
-            to = min(to, max(0.0, s.duration - 5))
         if s.kind == "rec":
             self.player.seekTime(to)
             return
-        # On Demand arrives as a stream from a start point: start it again from the new one
-        s.offset = to
+        # On Demand arrives as a stream from a start point (as on TunerBox's TV): start it again from the new one.
+        # Stopped first: while Kodi's player of the old one winds down it can ask for it again, and TunerBox
+        # plays one stream per screen, so that would end the new one.
+        s.offset, s.sub_applied = to, False
         li = self.vod_item(s)
         self.started(f"vod {s.key} at {to:.0f}", li.getPath())
+        self.stop_player()
         self.player.play(li.getPath(), li, True)
 
+    def stop_player(self, wait=3.0):
+        """Stop Kodi's player and wait until it has let go of the stream."""
+        if not self.player.isPlaying():
+            return
+        self.player.stop()
+        until = time.time() + wait
+        while self.player.isPlaying() and time.time() < until:
+            xbmc.sleep(50)
+
+    def tracks(self, s):
+        """The title's audio tracks and subtitles (only titles from your own libraries have a choice)."""
+        if s.tracks is None:
+            try:
+                s.tracks = ui.busy(self.api.vod_tracks, s.key) if s.kind == "vod" else {}
+            except ApiError as e:
+                notify(str(e), error=True)
+                return {}
+        return s.tracks
+
+    def set_audio(self, n):
+        s = self.session
+        if s and s.kind == "vod" and n != s.audio:
+            s.audio = n
+            self.seek_to(self.position())
+
+    def set_subs(self, sub_id):
+        """Subtitles on (an id from tracks) or off (None). The server sends them as timed lines; Kodi gets an SRT
+        file for the stream playing (made again whenever it restarts at another point)."""
+        s = self.session
+        if not s:
+            return
+        if not sub_id:
+            s.sub, s.cues = None, None
+            self.player.showSubtitles(False)
+            return
+
+        def load():
+            try:
+                cues = self.api.vod_subs(s.key, sub_id)
+            except ApiError as e:
+                notify(str(e), error=True)
+                return
+            if self.session is s:
+                s.sub, s.cues, s.sub_applied = sub_id, cues, False
+                if not cues:
+                    notify("These subtitles are empty")
+
+        notify("Loading subtitles…")
+        threading.Thread(target=load, daemon=True).start()
+
+    def apply_subs(self):
+        """Give Kodi the picked subtitles once the stream plays (the overlay's ticker calls this)."""
+        s = self.session
+        if not s or not s.sub or s.cues is None or s.sub_applied or self.tune_state() != "playing":
+            return
+        s.sub_applied = True
+        folder = os.path.join(self.folder, "subs")
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, f"{self.gen}.srt")   # a new name each time, so Kodi reads it again
+        for old in os.listdir(folder):
+            try:
+                os.remove(os.path.join(folder, old))
+            except OSError:
+                pass
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(model.srt(s.cues, s.offset if s.kind == "vod" else 0.0))
+        self.player.setSubtitles(path)
+        self.player.showSubtitles(True)
+
     def vod_item(self, s):
-        li = xbmcgui.ListItem(s.title, path=self.api.vod_stream_url(s.key, s.offset))
+        li = xbmcgui.ListItem(s.title, path=self.api.vod_stream_url(s.key, s.offset, s.audio), offscreen=True)
         li.setMimeType("video/mp2t")
         li.setContentLookup(False)
         tag = li.getVideoInfoTag()
@@ -288,7 +426,7 @@ class App:
         s = Session("rec", rid, rec.get("title") or "", rec.get("subtitle") or "", rec.get("descr") or "",
                     rec.get("image") or "", dur, 0)
         self.kind, self.session = "rec", s
-        li = xbmcgui.ListItem(s.title, path=self.api.recording_url(rid))
+        li = xbmcgui.ListItem(s.title, path=self.api.recording_url(rid), offscreen=True)
         li.setContentLookup(False)
         self.started(f"rec {rid}", li.getPath())
         self.player.play(li.getPath(), li, True)
@@ -319,14 +457,127 @@ class App:
         except ApiError as e:
             log(f"couldn't save progress: {e}")
 
+    # ------------------------------------------------------------------ live TV going wrong
+    def watch_live(self):
+        """In the background, as TunerBox's own TV screen: a channel that drops is reconnected, one that won't
+        start goes on to its backup feeds, sound with no picture is asked for as H.264, and when nothing plays,
+        the screen says why (stopped from Setup, every connection in use, no signal)."""
+        monitor = xbmc.Monitor()
+        self.events = Events(self)      # made here: Kodi calls it in this thread, while it waits below
+        while not monitor.waitForAbort(0.5) and not self.quit:
+            try:
+                self.check_live()
+            except Exception as e:  # noqa: BLE001 - one bad moment mustn't end the watching
+                log(f"watch: {e!r}", xbmc.LOGWARNING)
+
+    def check_live(self):
+        if self.kind != "live" or self.final:
+            return
+        gen, number, now = self.gen, self.state.get("current"), time.time()
+        st = self._tune_state()
+        if st == "playing":
+            self.retries, self.audio_only_since = 0, 0
+            # Kodi plays out what it has buffered (10 s or more) before it sees the stream was cut, and by then it
+            # has asked for it again by itself, which ends TunerBox's note that Setup stopped it: so ask while playing
+            if now >= self.stop_check_at:
+                self.stop_check_at = now + model.STOP_CHECK
+                if self.setup_stopped() and gen == self.gen and self.kind == "live" and not self.final:
+                    log(f"{number}: stopped from Setup")
+                    self.give_up("Stopped from Setup", model.STOPPED_LIVE)
+            return
+        if st == "tuning":
+            if self.ours():             # playing, but sound only
+                self.audio_only_since = self.audio_only_since or now
+                if now - self.audio_only_since >= model.NO_PICTURE_WAIT:
+                    log(f"{number}: sound with no picture: asking for H.264")
+                    self.h264.add((str(number), self.alt))
+                    self.say("Converting the picture for this screen…")
+                    self.again(gen, self.alt)
+                return
+            return                      # still opening: _tune_state says "failed" when Kodi gives up or time's up
+        event = "dropped" if st == "stopped" else "failed"
+        stopped = self.setup_stopped()
+        if gen != self.gen or self.kind != "live":
+            return
+        if stopped:
+            log(f"{number}: stopped from Setup")
+            self.give_up("Stopped from Setup", model.STOPPED_LIVE)
+            return
+        ch = model.find(self.channels(), number) or {}
+        act, alt = model.recover(event, self.alt, int(ch.get("alts") or 0), self.retries)
+        log(f"{number}: {event} on feed {self.alt}: {act}")
+        if act == "retry":
+            self.retries += 1
+            self.say("Reacquiring signal…")
+            xbmc.Monitor().waitForAbort(1.5)
+            self.again(gen, alt)
+        elif act == "alt":
+            self.retries = 0
+            self.say(f"Trying backup feed {alt + 1}…")
+            self.again(gen, alt)
+        else:
+            self.give_up("No signal", ch.get("name") or f"Channel {number}", number)
+
+    def setup_stopped(self):
+        try:
+            return self.api.stopped()
+        except ApiError as e:
+            log(f"couldn't ask whether Setup stopped it: {e}")
+            return False
+
+    def again(self, gen, alt):
+        if gen == self.gen and self.kind == "live" and self.state.get("current") is not None:
+            self.stop_player()          # as seek_to: the old stream mustn't be asked for again meanwhile
+            self.tune(self.state["current"], alt, again=True)
+
+    def say(self, text):
+        self.note, self.note_until = text, time.time() + 6
+        if not self.live_open:
+            notify(text)
+
+    def give_up(self, heading, line, number=None):
+        if self.ours():
+            self.player.stop()
+        if number is not None:
+            try:
+                why = model.busy_text(self.api.busy(number))
+            except ApiError:
+                why = None
+            heading, line = why or (heading, line)
+        self.final, self.note = (heading, line), ""
+        if not self.live_open:
+            notify(heading, error=True)
+
+    def live_status(self):
+        """(heading, line) for the banner overlay while the channel isn't playing, else None."""
+        if self.final:
+            return self.final
+        if self.tune_state() == "playing":
+            return None
+        note = self.note if self.note and time.time() < self.note_until else ""
+        return (note or "Tuning…", "")
+
+    def stop_live(self):
+        self.kind, self.final = None, None
+        if self.player.isPlaying():
+            self.player.stop()
+        try:
+            self.api.stop()
+        except ApiError:
+            pass
+
     def overlay(self, cls, **kw):
-        """An overlay over full-screen video. One that opened before the picture started closes with
-        ("_fullscreen",) once it has: switch to full screen and open it again."""
-        self.fullscreen()
+        """An overlay over full-screen video. It opens at once (black, "Tuning…", until the picture starts:
+        not Kodi's own screens); one that opened before the picture started closes with ("_fullscreen",)
+        once it has: switch to full screen and open it again."""
+        self.fullscreen(wait=0)
         r = ui.open_window(cls, "tb-live.xml", self, **kw)
-        if r and r[0] == "_fullscreen":
+        # each restart (a skip, a reconnect) stops Kodi's player first, which leaves full screen: again then
+        for _ in range(50):
+            if not (r and r[0] == "_fullscreen"):
+                break
             self.fullscreen(wait=0)
-            r = ui.open_window(cls, "tb-live.xml", self, may_refresh=False, **kw)
+            r = ui.open_window(cls, "tb-live.xml", self, **kw)
         return r
 
     def watch_session(self):
@@ -367,6 +618,8 @@ class App:
                 return
             if not self.ask_server():
                 return
+        watcher = threading.Thread(target=self.watch_live, daemon=True)
+        watcher.start()
         if ADDON.getSettingBool("autoplay") and self.state.get("current") is not None and not self.player.isPlaying():
             self.tune(self.state["current"])
         where = ("home",)
@@ -378,9 +631,11 @@ class App:
             except ApiError as e:
                 notify(str(e), error=True)
                 where = (self.base(),)
+        self.quit = True
         if self.kind:
             self.save_progress()
-            self.player.stop()
+            self.stop_live()
+        watcher.join(2)
 
     def base(self):
         return "watch" if self.live_playing() else "home"
@@ -402,9 +657,11 @@ class App:
                 self.tune(arg)
             return self.live()
         if what == "stop":
-            self.player.stop()
-            self.kind = None
+            self.stop_live()
             return ("home",)
+        if what == "tune_alt":
+            self.tune(arg, where[2])
+            return self.live()
         if what == "guide":
             r = ui.open_window(ui.Guide, "tb-guide.xml", self) or ("back",)
             return r
@@ -421,7 +678,7 @@ class App:
             if self.play_rec(arg):
                 self.watch_session()
             return ("recordings",)
-        if what in ("sports", "recordings", "dvr", "search", "menu", "keys"):
+        if what in ("sports", "recordings", "dvr", "search", "menu", "keys", "feeds"):
             if self.live_playing():     # panels sit over the picture, as on TunerBox
                 self.fullscreen(wait=0)
             return getattr(self, "panel_" + {"dvr": "recordings"}.get(what, what))()
@@ -618,6 +875,17 @@ class App:
         keymap = {"recordings": "recordings", "record": "record_now"}
         r = ui.open_window(ui.ListPanel, "tb-list.xml", self, heading="Main Menu", load=load,
                            pick=lambda row, tab: (keymap.get(row["key"], row["key"]),))
+        return r or ("back",)
+
+    def panel_feeds(self):
+        ch = self.current_channel()
+        if not ch:
+            return (self.base(),)
+        feeds = ui.busy(self.api.feeds, ch["number"])
+        r = ui.open_window(ui.ListPanel, "tb-list.xml", self, heading=f"Feeds for {ch['number']} {ch.get('name') or ''}",
+                           load=lambda tab: model.feed_rows(feeds, self.alt),
+                           pick=lambda row, tab: ("tune_alt", ch["number"], row["alt"]),
+                           hints="[B]OK[/B] Watch this feed     [B]Back[/B] Close", empty="No feeds")
         return r or ("back",)
 
     def panel_keys(self):

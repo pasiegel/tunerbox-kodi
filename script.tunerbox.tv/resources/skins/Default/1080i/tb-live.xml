@@ -142,22 +142,22 @@
     <control type="group">
       <visible>!String.IsEmpty(Window.Property(status))</visible>
       <control type="image">
-        <left>610</left><top>400</top><width>700</width><height>240</height>
+        <left>460</left><top>400</top><width>1000</width><height>270</height>
         <texture border="12" colordiffuse="F00E121C">round.png</texture>
       </control>
       <control type="label">
-        <left>610</left><top>420</top><width>700</width><height>110</height>
+        <left>460</left><top>420</top><width>1000</width><height>110</height>
         <align>center</align><font>font60</font><textcolor>FFFFC83D</textcolor>
         <label>[B]$INFO[Window.Property(s.number)][/B]</label>
       </control>
       <control type="label">
-        <left>630</left><top>530</top><width>660</width><height>50</height>
+        <left>500</left><top>530</top><width>920</width><height>50</height>
         <align>center</align><font>font14</font>
         <label>[B]$INFO[Window.Property(status)][/B]</label>
       </control>
       <control type="label">
-        <left>630</left><top>580</top><width>660</width><height>40</height>
-        <align>center</align><font>font12</font><textcolor>FF8D97AD</textcolor>
+        <left>500</left><top>580</top><width>920</width><height>72</height>
+        <align>center</align><font>font12</font><textcolor>FF8D97AD</textcolor><wrapmultiline>true</wrapmultiline>
         <label>$INFO[Window.Property(s.sub)]</label>
       </control>
     </control>

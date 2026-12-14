@@ -161,3 +161,71 @@ def test_letters_kodi_leaves_free_are_tunerboxs_shortcuts():
     assert keys.name(Action(0, 0xF02A)) == "fav"          # *
     assert keys.name(Action(0, 0xF05A)) == ""             # Z: nothing
     assert keys.name(Action(105, 0)) == ""                # the mouse
+
+
+# ------------------------------------------------------------------ live TV going wrong
+def test_a_dropped_feed_is_reconnected_three_times_then_its_backups_are_tried():
+    assert model.recover("dropped", 0, 2, 0) == ("retry", 0)
+    assert model.recover("dropped", 0, 2, 2) == ("retry", 0)
+    assert model.recover("dropped", 0, 2, 3) == ("alt", 1)
+    assert model.recover("dropped", 2, 2, 3) == ("nosignal", 2)
+
+
+def test_a_feed_that_never_starts_gets_one_more_try_then_the_next_backup():
+    assert model.recover("failed", 0, 1, 0) == ("retry", 0)
+    assert model.recover("failed", 0, 1, 1) == ("alt", 1)
+    assert model.recover("failed", 1, 1, 1) == ("nosignal", 1)
+    assert model.recover("failed", 0, 0, 1) == ("nosignal", 0)
+
+
+def test_busy_says_what_is_using_the_connections():
+    full = [{"source": "Xtream", "limit": 1, "using": [
+        {"title": "5 WXMI", "viewers": [{"name": "Den", "kind": "tv"}]},
+        {"title": "News", "viewers": [{"name": "DVR", "kind": "dvr"}]}]}]
+    assert model.busy_text(full) == ("All connections in use",
+                                     "Xtream allows 1 connection at a time: 5 WXMI, recording News.")
+    assert model.busy_text([]) is None
+
+
+def test_the_feeds_panel_marks_the_one_watching_and_dead_ones():
+    rows = model.feed_rows([{"alt": 0, "name": "WXMI", "source": "Cable", "status": ""},
+                            {"alt": 1, "name": "", "source": "IPTV", "status": "dead"}], watching=0)
+    assert rows[0] == {"label": "WXMI", "badge": "MAIN", "right": "Cable · Watching", "alt": 0}
+    assert rows[1] == {"label": "Feed 2", "badge": "BACKUP 1", "right": "IPTV · Failed last scan", "alt": 1}
+
+
+def test_the_main_menu_offers_switching_feed_only_when_the_channel_has_backups():
+    assert "feeds" not in [k for _, k, _ in model.menu({"number": "5", "name": "X", "alts": 0}, playing=True)]
+    assert ("This channel", "feeds", "Switch feed (2 backups)") in model.menu({"number": "5", "name": "X", "alts": 2})
+
+
+def test_guide_cells_mark_recordings_and_series():
+    p = prog(NOW, 60)
+    assert model.rec_mark(p, NOW - 60) == ""
+    assert model.rec_mark(dict(p, rec="scheduled"), NOW - 60) == "●"
+    assert model.rec_mark(dict(p, rec="scheduled"), NOW + 60) == "● REC"
+    assert model.rec_mark(dict(p, rec="recording"), NOW - 5) == "● REC"      # started a little early
+    assert model.rec_mark(dict(p, series=True), NOW - 60) == "●●"
+
+
+# ------------------------------------------------------------------ On Demand
+def test_holding_left_or_right_skips_further_the_longer_it_is_held():
+    r = model.SkipRun()
+    assert r.step(30, 100.0) == 30
+    assert r.step(30, 100.05) == 0                 # a key repeat too soon after
+    steps = [r.step(30, 100.0 + 0.5 * i) for i in range(1, 18)]      # held: a repeat every 0.5 s
+    assert steps[:2] == [30, 30] and steps[2:7] == [60] * 5 and steps[7:15] == [180] * 8 and steps[15:] == [600] * 2
+    assert r.step(-10, 108.6) == -10               # the other way: starts afresh
+    assert r.step(-10, 109.3) == -10 and r.step(-10, 110.0) == -10   # 0.6 s+ gaps: separate presses
+
+
+def test_a_skip_lands_between_the_start_and_ten_seconds_before_the_end():
+    assert model.skip_target(5, -10, 600) == 0
+    assert model.skip_target(580, 30, 600) == 590
+    assert model.skip_target(100, 30, 0) == 130
+
+
+def test_subtitles_are_shifted_to_a_stream_that_starts_part_way_in():
+    cues = [[1.0, 2.5, "Gone"], [61.0, 62.5, "Hello"], [3725.25, 3727.0, "<i>Later</i>\nTwo lines"]]
+    assert model.srt(cues, 60) == ("1\n00:00:01,000 --> 00:00:02,500\nHello\n\n"
+                                   "2\n01:01:05,250 --> 01:01:07,000\n<i>Later</i>\nTwo lines\n")

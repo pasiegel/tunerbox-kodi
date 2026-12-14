@@ -69,11 +69,11 @@
       <pagecontrol>-</pagecontrol>
       <scrolltime tween="cubic" easing="out">150</scrolltime>
       <itemlayout height="58">
-        <control type="image"><left>12</left><top>15</top><width>78</width><height>28</height>
-          <texture border="14" colordiffuse="FFB8303D">pill.png</texture><visible>!String.IsEmpty(ListItem.Property(badge))</visible></control>
-        <control type="label"><left>12</left><top>15</top><width>78</width><height>28</height><align>center</align><aligny>center</aligny>
+        <control type="image"><left>12</left><top>15</top><width>112</width><height>28</height>
+          <texture border="10" colordiffuse="FFB8303D">round.png</texture><visible>!String.IsEmpty(ListItem.Property(badge))</visible></control>
+        <control type="label"><left>12</left><top>15</top><width>112</width><height>28</height><align>center</align><aligny>center</aligny>
           <font>font10</font><label>[B]$INFO[ListItem.Property(badge)][/B]</label></control>
-        <control type="label"><left>104</left><top>0</top><width>860</width><height>58</height><aligny>center</aligny>
+        <control type="label"><left>138</left><top>0</top><width>860</width><height>58</height><aligny>center</aligny>
           <font>font13</font><textcolor>FFEEF2FA</textcolor>
           <label>$INFO[ListItem.Label]$INFO[ListItem.Property(sub),[COLOR FF8D97AD]  ·  ,[/COLOR]]</label><visible>!String.IsEmpty(ListItem.Property(badge))</visible></control>
         <control type="label"><left>16</left><top>0</top><width>860</width><height>58</height><aligny>center</aligny>
@@ -87,17 +87,17 @@
           <texture border="12" colordiffuse="FFFFC83D">round.png</texture><visible>Control.HasFocus(200)</visible></control>
         <control type="image"><left>0</left><top>3</top><width>1340</width><height>52</height>
           <texture border="12" colordiffuse="FF1E2536">round.png</texture><visible>!Control.HasFocus(200)</visible></control>
-        <control type="image"><left>12</left><top>15</top><width>78</width><height>28</height>
-          <texture border="14" colordiffuse="FFB8303D">pill.png</texture><visible>!String.IsEmpty(ListItem.Property(badge))</visible></control>
-        <control type="label"><left>12</left><top>15</top><width>78</width><height>28</height><align>center</align><aligny>center</aligny>
+        <control type="image"><left>12</left><top>15</top><width>112</width><height>28</height>
+          <texture border="10" colordiffuse="FFB8303D">round.png</texture><visible>!String.IsEmpty(ListItem.Property(badge))</visible></control>
+        <control type="label"><left>12</left><top>15</top><width>112</width><height>28</height><align>center</align><aligny>center</aligny>
           <font>font10</font><label>[B]$INFO[ListItem.Property(badge)][/B]</label></control>
-        <control type="label"><left>104</left><top>0</top><width>860</width><height>58</height><aligny>center</aligny>
+        <control type="label"><left>138</left><top>0</top><width>860</width><height>58</height><aligny>center</aligny>
           <font>font13</font><textcolor>FF141006</textcolor><scroll>true</scroll>
           <label>[B]$INFO[ListItem.Label][/B]$INFO[ListItem.Property(sub),  ·  ]</label><visible>Control.HasFocus(200) + !String.IsEmpty(ListItem.Property(badge))</visible></control>
         <control type="label"><left>16</left><top>0</top><width>860</width><height>58</height><aligny>center</aligny>
           <font>font13</font><textcolor>FF141006</textcolor><scroll>true</scroll>
           <label>[B]$INFO[ListItem.Label][/B]$INFO[ListItem.Property(sub),  ·  ]</label><visible>Control.HasFocus(200) + String.IsEmpty(ListItem.Property(badge))</visible></control>
-        <control type="label"><left>104</left><top>0</top><width>860</width><height>58</height><aligny>center</aligny>
+        <control type="label"><left>138</left><top>0</top><width>860</width><height>58</height><aligny>center</aligny>
           <font>font13</font><textcolor>FFEEF2FA</textcolor>
           <label>$INFO[ListItem.Label]$INFO[ListItem.Property(sub),[COLOR FF8D97AD]  ·  ,[/COLOR]]</label><visible>!Control.HasFocus(200) + !String.IsEmpty(ListItem.Property(badge))</visible></control>
         <control type="label"><left>16</left><top>0</top><width>860</width><height>58</height><aligny>center</aligny>

@@ -39,6 +39,8 @@ If TunerBox's **Require pairing** setting is on, watching still works, but delet
 
 While watching: **Up/Down** or **Channel +/−** change channel, **0–9** tune, **OK** shows the banner and a second **OK** opens the guide, **Left** goes to the last channel, **Menu** opens the Main Menu, **Back** goes to Home with the channel still playing. With a keyboard, TunerBox's letters work where Kodi leaves them free: **G** guide, **H** Home, **O** On Demand, **T** Sports & Events, **D** Recordings, **/** search, **V** favorites in the guide, **\*** or **A** favorite / My List. The full list is under **Menu › Remote buttons and shortcuts**.
 
+As on TunerBox's TV page, a channel that drops is reconnected, then its backup feeds are tried (the channel's **Menu › Switch feed** picks one yourself); a channel showing sound with no picture is asked for again as H.264; and when nothing plays it says why: no signal, every connection in use (and by what), or stopped in Setup › Tuners. Playing a movie, show or recording: **Left/Right** go back 10 s / ahead 30 s (presses in a row add up, holding goes faster), **Channel +/−** 5 minutes, and **Menu** picks the audio track and subtitles. On Demand streams aren't seekable, so a skip starts the stream again from the new point, as TunerBox's TV page does. The guide marks shows set to record (●, ●● for a series, ● REC while recording).
+
 Not there yet: multiview, game stats, catch-up, reminders, pausing live TV, and TunerBox's own fonts and genre colours on Home. Keys Kodi keeps for itself (S, E and the remote's Guide button, which open Kodi's own screens) can't be used.
 
 ## Development

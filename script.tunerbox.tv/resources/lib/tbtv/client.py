@@ -120,9 +120,28 @@ class Client:
     def set_favorite(self, number, on):
         return self.post("/api/favorites", {"number": int(number), "on": bool(on)})
 
-    def stream_url(self, number):
-        """A live channel as MPEG-TS, named for Setup › Tuners ("Kodi (Living room)")."""
-        return self.url(f"/api/stream/{number}", client=self.client_id, name=self.name)
+    def stream_url(self, number, alt=0, mode="", attempt=0):
+        """A live channel as MPEG-TS, named for Setup › Tuners ("Kodi (Living room)"). alt: a backup feed
+        (/api/channels/{n}/feeds); mode "h264": the picture converted, for a stream Kodi plays with no picture.
+        attempt: reconnecting, so the address differs from the stream that dropped (the server ignores it)."""
+        return self.url(f"/api/stream/{number}", alt=alt or None, mode=mode or None, client=self.client_id,
+                        name=self.name, attempt=attempt or None)
+
+    def feeds(self, number):
+        """[{alt, name, source, status}]: the channel's feeds in the order they're tried, main first."""
+        return self.get(f"/api/channels/{int(number)}/feeds") or []
+
+    def stopped(self):
+        """True when Setup › Tuners › Stop ended this screen's stream (so don't reconnect)."""
+        return bool((self.get("/api/stopped", client=self.client_id) or {}).get("stopped"))
+
+    def busy(self, number):
+        """After a channel wouldn't start: what is using every connection its playlists allow ([] if not that)."""
+        return (self.get("/api/busy", number=int(number), client=self.client_id) or {}).get("full") or []
+
+    def stop(self):
+        """This screen has stopped watching: the server lets go of its streams now, not when they time out."""
+        return self.post("/api/stop", {"client": self.client_id})
 
     def playlist_url(self):
         """names=plain: no number in front of the name, as Kodi shows the number itself (TunerBox 1.10.3+;
@@ -149,9 +168,21 @@ class Client:
     def vod_play(self, item_id):
         return self.get("/api/vod/play/" + urllib.parse.quote(item_id, safe=":"))
 
-    def vod_stream_url(self, item_id, start=0.0):
+    def vod_stream_url(self, item_id, start=0.0, audio=0):
+        """audio: the track number from vod_tracks (0, the first, is what plays anyway)."""
         return self.url("/api/vod/stream/" + urllib.parse.quote(item_id, safe=":"),
-                        ss=f"{start:.1f}" if start else None, client=self.client_id, name=self.name)
+                        ss=f"{start:.1f}" if start else None, a=audio or None, client=self.client_id, name=self.name)
+
+    def vod_tracks(self, item_id):
+        """{audio: [{n, label, default}], subs: [{id, label, lang, forced, default, picture}], library}:
+        only titles in your own libraries have any."""
+        return self.get("/api/vod/tracks/" + urllib.parse.quote(item_id, safe=":")) or {}
+
+    def vod_subs(self, item_id, sub_id):
+        """[[start, end, text]]. The first time, the server reads the file for them: a minute for a long film."""
+        slow = Client(self.base, self.client_id, self.name, self.cookie, timeout=150)
+        return (slow.get("/api/vod/subs/" + urllib.parse.quote(item_id, safe=":") + "/" + urllib.parse.quote(sub_id))
+                or {}).get("cues") or []
 
     def vod_progress(self, item_id, position, duration):
         return self.post("/api/vod/progress", {"id": item_id, "position": float(position), "duration": float(duration)})
