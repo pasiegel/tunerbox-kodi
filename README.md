@@ -35,7 +35,7 @@ If TunerBox's **Require pairing** setting is on, watching still works, but delet
 
 ## Experimental: TunerBox's own screens
 
-`script.tunerbox.tv` ("TunerBox TV (experimental)", on the `experimental` branch) shows TunerBox's TV screens in Kodi in place of Kodi's lists: Home with its rows, the guide grid, On Demand, Sports & Events, Recordings, Search, the Main Menu, and the channel banner over the picture. It installs beside the TunerBox add-on and uses its server address if its own setting is empty. Open it from **Add-ons › Program add-ons** (or Video add-ons).
+`script.tunerbox.tv` ("TunerBox TV (experimental)", on the `experimental` branch) shows TunerBox's TV screens in Kodi in place of Kodi's lists: Home with its rows, the guide grid, On Demand, Sports & Events, Recordings, Search, the Main Menu, and the channel banner over the picture. It installs beside the TunerBox add-on and uses its server address if its own setting is empty. Open it from **Add-ons › Program add-ons** (or Video add-ons). To have it open by itself whenever Kodi starts, like a cable box coming on, turn on **Open when Kodi starts** in its settings.
 
 While watching: **Up/Down** or **Channel +/−** change channel, **0–9** tune, **OK** shows the banner and a second **OK** opens the guide, **Left** goes to the last channel, **Menu** opens the Main Menu, **Back** goes to Home with the channel still playing. With a keyboard, TunerBox's letters work where Kodi leaves them free: **G** guide, **H** Home, **O** On Demand, **T** Sports & Events, **D** Recordings, **/** search, **V** favorites in the guide, **\*** or **A** favorite / My List. The full list is under **Menu › Remote buttons and shortcuts**.
 

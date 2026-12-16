@@ -59,3 +59,11 @@ msgstr ""
 msgctxt "#30013"
 msgid "The proxy's password for that username. It's kept in this add-on's settings on this Kodi."
 msgstr ""
+
+msgctxt "#30014"
+msgid "Open when Kodi starts"
+msgstr ""
+
+msgctxt "#30015"
+msgid "TunerBox TV opens by itself once Kodi's Home is up, like a cable box coming on. Back closes it to Kodi as usual."
+msgstr ""

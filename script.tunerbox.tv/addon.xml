@@ -6,6 +6,8 @@
   <extension point="xbmc.python.script" library="default.py">
     <provides>video executable</provides>
   </extension>
+  <!-- opens it when Kodi starts, if that's on in the settings -->
+  <extension point="xbmc.service" library="service.py" start="login"/>
   <extension point="xbmc.addon.metadata">
     <summary lang="en_GB">TunerBox's own screens in Kodi (experimental)</summary>
     <description lang="en_GB">An experiment: TunerBox's TV screens in Kodi rather than Kodi's lists. Home with your rows, the guide grid, On Demand, Sports &amp; Events, Recordings, search, the Main Menu and the channel banner, with channel up/down, number entry and TunerBox's buttons. Installs beside the TunerBox add-on (plugin.video.tunerbox) and uses its server address when its own is empty.</description>
